@@ -2,7 +2,7 @@
 
 **Status:** living source of truth for implementation work
 
-**Last verified against the repository:** 2026-11-26
+**Last verified against the repository:** 2026-11-28
 
 **Repository root:** `/Users/oleksandrprytula/Documents/resume`
 
@@ -724,6 +724,8 @@ Do not use color alone to communicate the only state change when a semantic attr
   foreground controls remain readable and do not overlap the scene.
 - Mobile menu lower scene uses full-width mountains only. The single mobile UFO
   remains in the upper header scene before and after the menu opens.
+- The mobile menu mountain footer spans exactly the dialog viewport from its
+  left edge to its right edge, regardless of the menu content padding.
 - The mobile page and menu use the same mountain image scale and crop. The lighthouse and its beam retain the brightness of the artwork in both scenes and on desktop.
 - Mountains preserve a coherent scale relative to the sky and do not leave unintended side gutters.
 - Desktop mountain scenery keeps the lighthouse and house silhouettes visible; fitting the image to the container must not vertically crop those landmarks.
@@ -902,6 +904,8 @@ one visual component. At the same viewport size:
 - the brand and controls remain above the scene in both states;
 - opening the dialog adds no landscape-only top padding and causes no
   horizontal overflow;
+- the lower mountain scene has viewport-aligned left and right edges despite
+  the dialog's horizontal content padding;
 - exactly one comet and one UFO are visible in either state.
 
 Verify this contract at 390×844, 844×390, 768×1024, and 1024×768. Use

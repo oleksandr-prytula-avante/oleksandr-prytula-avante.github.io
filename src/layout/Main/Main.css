@@ -294,12 +294,14 @@
   position: relative;
   isolation: isolate;
   order: 2;
+  left: 50%;
   width: 100vw;
   height: var(--scenery-height);
   flex-shrink: 0;
   margin-left: 0;
   overflow: hidden;
   background: var(--color-bg);
+  transform: translateX(-50%);
 }
 
 .mobile-menu-footer-scene .header-scene__sky {

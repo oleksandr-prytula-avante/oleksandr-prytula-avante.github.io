@@ -143,6 +143,41 @@ test("mobile header artwork remains stable when the menu opens", async ({
   }
 });
 
+test("mobile menu mountain footer remains viewport-aligned", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?lang=en#about");
+    await page.getByRole("button", { name: "Open menu" }).click();
+
+    const footerScene = page.locator(".mobile-menu-footer-scene");
+    await expect(footerScene).toHaveJSProperty("offsetWidth", viewport.width);
+
+    const bounds = await footerScene.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    });
+
+    expect(bounds.left).toBeCloseTo(0, 5);
+    expect(bounds.right).toBeCloseTo(viewport.width, 5);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth === window.innerWidth,
+      ),
+    ).toBe(true);
+    await page
+      .locator("#mobile-header-menu")
+      .getByRole("button", { name: "Close menu" })
+      .click();
+  }
+});
+
 test("short desktop hero remains single-line and collision-free", async ({
   page,
 }) => {
