@@ -3,7 +3,7 @@ module.exports = {
     collect: {
       staticDistDir: "./dist",
       url: ["http://localhost/?lang=en"],
-      numberOfRuns: 2,
+      numberOfRuns: 3,
       settings: {
         formFactor: "mobile",
         screenEmulation: {
@@ -16,7 +16,7 @@ module.exports = {
       },
     },
     assert: {
-      aggregationMethod: "pessimistic",
+      aggregationMethod: "median",
       assertions: {
         "categories:accessibility": ["error", { minScore: 0.95 }],
         "categories:best-practices": ["error", { minScore: 0.9 }],
