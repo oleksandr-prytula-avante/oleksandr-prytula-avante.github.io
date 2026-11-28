@@ -747,6 +747,88 @@ Do not use color alone to communicate the only state change when a semantic attr
 - Static source inspection finds no unused production components or imports.
 - Responsive behavior is verified at desktop, tablet, and mobile breakpoints; any unavailable visual verification is reported rather than assumed.
 
+### AC-013 — External links and downloads
+
+- Email, GitHub, LinkedIn, and LeetCode links are present wherever the links row is rendered and use the canonical URLs from `src/constants/links.ts`.
+- External profile links open in a new tab and include `rel="noreferrer"`.
+- The email control uses a valid `mailto:` target.
+- The CV control points to `CV_PATH`, opens the tracked PDF in a new tab, and is not keyboard-focusable before its typing step begins.
+- Icon-only links have localized accessible names and visible keyboard focus states.
+
+### AC-014 — Resume content and ordering
+
+- Experience entries render newest first as Omnora, DigitalSuits, Code & Care, and LANARS, with dates and localized narrative sourced from canonical data and translation modules.
+- Education entries render newest first as DUET, Binary Studio Academy, and Kryvyi Rih National University.
+- Projects render from `src/constants/projects.ts`; screenshot metadata and paths are not duplicated in JSX.
+- Timeline technology labels all resolve to entries in `ALL_SKILL_TAGS`.
+- Profile summary, timeline dates, and project claims remain internally consistent with the downloadable CV; a content change updates every affected canonical source in the same change.
+
+### AC-015 — Print, metadata, prerender, and deployment
+
+- Print mode exposes all four resume sections in document flow and hides decorative scenery, interactive-only controls, and the project gallery.
+- Each supported locale produces a prerendered page with the correct `lang`, localized title, description, canonical URL, and social metadata.
+- The favicon, CNAME, CV, and referenced public assets are present in the production output.
+- `npm run build:pages` produces the client bundle, SSR bundle, and prerendered GitHub Pages output without absolute source paths.
+- The GitHub Pages workflow builds from `main`, uploads `dist`, and deploys only after the build job succeeds.
+
+### AC-016 — Performance and production budgets
+
+- `npm run check:assets` reports no missing public asset referenced by the canonical asset constants.
+- `npm run check:budgets` keeps production JS, CSS, raster images, and authored illustration SVGs within their configured size limits.
+- Lighthouse meets the configured accessibility, best-practices, SEO, LCP, TBT, CLS, and total-byte-weight thresholds.
+- Lazy project thumbnails do not block the initial page load, and decorative assets do not become interaction-blocking resources.
+- Any deliberate budget or Lighthouse threshold change is reviewed as a product/performance decision rather than used to hide a regression.
+
+### AC-017 — Dialogs and advanced interactions
+
+- The mobile menu and screenshot preview open as modal dialogs, receive focus, keep keyboard focus inside while open, close with Escape, and restore focus to their trigger.
+- The mobile menu remains vertically scrollable with safe-area bottom spacing and no horizontal overflow at supported mobile/tablet sizes.
+- Screenshot previous/next controls and arrow keys wrap at both ends of the gallery.
+- Screenshot zoom, mouse pan, double-click, thumbnail selection, and unzoomed touch swipe preserve the active image and accessible labels.
+- Backdrop close does not fire when the user interacts inside dialog content, and reduced motion removes nonessential dialog/rail animation.
+
+### AC-018 — Locale lifecycle and document metadata
+
+- English is the deterministic initial/default locale when no valid explicit or persisted preference is available.
+- A valid `?lang=` value is applied to content and document metadata; an unknown locale falls back safely without missing-key output.
+- Browser-language detection runs after mount when appropriate, and the selected locale persists under the configured local-storage key.
+- Changing locale updates the URL, `<html lang>`, document title, description, and localized accessible labels without losing the active section.
+- Missing translation values fall back to English and then to the translation key; all narrative copy remains complete in `en`, `ru`, `sp`, and `de`.
+
+### AC-019 — Cross-browser and release verification
+
+- Required visual and behavioral e2e coverage passes in Chromium, Firefox, and WebKit.
+- Snapshot coverage includes 360×800, 390×844, 768×1024, 1024×768, 1280×720, 1440×900, and 1920×1080.
+- Responsive boundary checks explicitly cover both 1024px and 1025px widths; scenery changes also cover 844×390 and 200% browser zoom.
+- No release contains unexpected screenshot-baseline updates; every baseline change follows visual review of the intended UI change.
+- A release candidate passes formatting, lint, unit tests, e2e tests, Pages build/prerender, asset validation, production budgets, and `git diff --check`; unavailable checks are reported.
+
+### Acceptance-criteria traceability
+
+“Partial” means automation protects part of the criterion but the remaining behavior still requires a focused test or manual review. Visual snapshots are supporting evidence, not a substitute for behavioral assertions.
+
+| AC     | Current automated evidence                                                                             | Remaining verification                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| AC-001 | `npm run build:pages`, `npm run lint`, `npm run format:check`, `npm test`, `git diff --check`          | None when all commands run in CI-equivalent conditions                                      |
+| AC-002 | Seven-viewport Playwright snapshots and horizontal-overflow assertions                                 | Manual resize across 1024/1025 and real-device safe-area review                             |
+| AC-003 | Cross-browser snapshots                                                                                | Manual typography, contrast, and state-color review                                         |
+| AC-004 | `keyboard navigation, locale, and dialogs work`; snapshots                                             | Deep-link reload, focus trap, disabled-nav, and resize-state tests                          |
+| AC-005 | `short desktop hero remains single-line and collision-free`; typing unit tests; snapshots              | CTA/CV reachability in all locales at 280/320px and reduced-motion typing assertions        |
+| AC-006 | Cross-browser snapshots                                                                                | Dedicated summary/toggle/reveal/scroll and mobile story-visibility tests                    |
+| AC-007 | Cross-browser snapshots                                                                                | Dedicated tag derivation, hover/focus, row reveal/scroll, and reduced-motion tests          |
+| AC-008 | Cross-browser snapshots                                                                                | Dedicated timeline ordering, focus phases, mobile expansion, rail, and scrollbar assertions |
+| AC-009 | Cross-browser snapshots                                                                                | Dedicated gallery breakpoint and full screenshot-preview interaction suite                  |
+| AC-010 | Mobile header parity and mountain-footer geometry tests; snapshots                                     | 1025px/1440px scenery landmark review, 200% zoom, and randomized UFO departure review       |
+| AC-011 | `locale metadata and high zoom remain usable`; snapshots                                               | Complete-key/fallback audit and long-copy checks in all four locales                        |
+| AC-012 | TypeScript build, ESLint, asset checks, and unit tests                                                 | Periodic static reachability and dependency-direction audit                                 |
+| AC-013 | `canonical external links and CV expose safe link attributes`; asset validation                        | Pre-typing CV focusability test                                                             |
+| AC-014 | Content-integrity unit tests for ordering, skill catalog references, and screenshot metadata           | Manual CV consistency review                                                                |
+| AC-015 | `print layout exposes every section without decorative UI`; `npm run build:pages`; deployment workflow | Locale-by-locale prerender metadata assertions and post-deploy smoke check                  |
+| AC-016 | `npm run check:assets`, `npm run check:budgets`, `npm run check:lighthouse`                            | Manual lazy-load/network review after asset-loading changes                                 |
+| AC-017 | Mobile focus containment/return and screenshot wrap/zoom/close tests; Axe scan                         | Safe-area, mouse pan, touch swipe, and backdrop-origin tests                                |
+| AC-018 | Stored/explicit locale persistence and metadata test; existing high-zoom locale test                   | Browser detection, invalid-locale, translation fallback, and complete metadata tests        |
+| AC-019 | Playwright projects for Chromium, Firefox, and WebKit; seven snapshot sizes                            | Explicit 1025px and 844×390 visual cases plus reviewed 200% browser-zoom run                |
+
 ## 16. Manual QA matrix
 
 Before handing off a visual change, check at least:
