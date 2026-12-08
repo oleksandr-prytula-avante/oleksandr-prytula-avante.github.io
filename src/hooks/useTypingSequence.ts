@@ -22,6 +22,8 @@ export function useTypingSequence(
     return startTypingSequence(steps, setProgress, () => setIsCompleted(true));
   }, [isCompleted, isEnabled, steps]);
 
+  // Completing immediately (used on first pointer/focus interaction in
+  // the hero) cancels pending timers via the effect cleanup below.
   const skip = useCallback(() => {
     setIsCompleted(true);
   }, []);
@@ -33,7 +35,7 @@ export function useTypingSequence(
     let visibleChars = 0;
 
     if (isFinished) {
-      visibleChars = steps[index].length;
+      visibleChars = steps[index]?.length ?? 0;
     } else if (progress.stepIndex === index) {
       visibleChars = progress.visibleChars;
     }

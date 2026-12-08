@@ -11,6 +11,8 @@ import { VALID_HASHES } from "@root/constants/sections";
 
 const hashListeners = new Map<() => void, SectionHash>();
 
+// Missing/invalid hashes are normalized to the default section in the
+// URL itself so reloads and shares land on a real section (spec §6).
 function replaceInvalidHash(defaultHash: SectionHash) {
   const url = `${window.location.pathname}${window.location.search}${defaultHash}`;
   window.history.replaceState(null, "", url);

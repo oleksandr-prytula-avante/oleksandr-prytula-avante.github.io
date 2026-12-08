@@ -5,6 +5,9 @@
   scrollbar-gutter: stable;
 }
 
+/* Vertical accent rail through the logo centers. On desktop the
+   ::before extension reaches from the rail top up to the first logo's
+   center, so the line starts at the first logo — not above the list. */
 .timeline__rail {
   --timeline-rail-top: clamp(3.5rem, 6vh, 5rem);
   top: 0;
@@ -176,18 +179,7 @@
 }
 
 .timeline-item__toggle {
-  min-height: 30px;
   margin-left: auto;
-  padding: 4px 9px;
-  border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 7px;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-}
-
-.timeline-item__toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
 }
 
 .timeline-item__toggle svg {
@@ -252,10 +244,6 @@
     height: auto;
     min-height: 0;
     padding-bottom: 32px;
-  }
-
-  .timeline-item__toggle {
-    min-height: 36px;
   }
 
   .timeline-item__details {
@@ -401,8 +389,7 @@
 @media (prefers-reduced-motion: reduce) {
   .timeline-item,
   .timeline-item__logo,
-  .timeline-item__title,
-  .timeline-item__toggle {
+  .timeline-item__title {
     transition: none;
   }
 }

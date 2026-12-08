@@ -4,6 +4,9 @@ export default defineConfig({
   testDir: "./tests/e2e",
   snapshotPathTemplate: "{testDir}/{testFilePath}-snapshots/{arg}{ext}",
   fullyParallel: true,
+  // Cap CI parallelism: unbounded workers on small runners starve
+  // timing-sensitive tests (scroll restoration, reveal settling).
+  workers: process.env.CI ? 2 : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",

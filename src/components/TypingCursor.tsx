@@ -1,5 +1,5 @@
 type TypingCursorProps = {
-  color?: string;
+  color?: string | undefined;
 };
 
 export function TypingCursor({ color }: TypingCursorProps) {

@@ -112,6 +112,7 @@ npm run check:assets
 npm run check:budgets
 npm run check:lighthouse
 npm run check:css-refs
+npm run check:unused
 npm run check
 npm run optimize:svg
 ```
@@ -899,7 +900,7 @@ Do not use color alone to communicate the only state change when a semantic attr
 | AC-009 | Cross-browser snapshots; `AC-009 project gallery is desktop-only with featured screenshots first`; screenshot preview suite                                                        | None when all commands run                                                            |
 | AC-010 | Mobile header parity and mountain-footer geometry tests; snapshots                                                                                                                 | 1025px/1440px scenery landmark review, 200% zoom, and randomized UFO departure review |
 | AC-011 | `locale metadata and high zoom remain usable`; snapshots                                                                                                                           | Complete-key/fallback audit and long-copy checks in all four locales                  |
-| AC-012 | TypeScript build, ESLint, asset checks, and unit tests                                                                                                                             | Periodic static reachability and dependency-direction audit                           |
+| AC-012 | TypeScript build, ESLint (incl. jsx-a11y), asset/CSS-ref/unused-code guards, and unit tests                                                                                        | Periodic static reachability and dependency-direction audit                           |
 | AC-013 | `canonical external links and CV expose safe link attributes`; asset validation                                                                                                    | Pre-typing CV focusability test                                                       |
 | AC-014 | Content-integrity unit tests for ordering, skill catalog references, and screenshot metadata                                                                                       | Manual CV consistency review                                                          |
 | AC-015 | `print layout exposes every section without decorative UI`; `npm run build:pages`; deployment workflow                                                                             | Locale-by-locale prerender metadata assertions and post-deploy smoke check            |
@@ -976,7 +977,7 @@ A site change is complete when:
 - existing navigation, accessibility, localization, and reduced-motion behavior still work;
 - the change does not duplicate data or introduce an unused component/constant;
 - the visual result is checked at the relevant desktop, tablet, and mobile sizes;
-- `npm run format:check`, `npm run build:pages`, `npm test`, `npm run check:assets`, `npm run check:budgets`, `npm run check:css-refs`, and `git diff --check` pass (or the aggregate `npm run check`);
+- `npm run format:check`, `npm run build:pages`, `npm test`, `npm run check:assets`, `npm run check:budgets`, `npm run check:css-refs`, `npm run check:unused`, and `git diff --check` pass (or the aggregate `npm run check`);
 - any remaining visual limitation or unavailable verification tool is explicitly reported;
 - a commit/push is performed only when explicitly requested by the user.
 
@@ -1145,6 +1146,16 @@ Note: This portfolio site includes large artistic SVG illustrations (night-sky.s
 Append dated entries when a decision intentionally changes behavior agents
 might otherwise "restore". Newest first.
 
+- **2026-12-09 — Deep-improvement pass.** Strict TS flags enabled
+  (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, 27 sites
+  fixed); `eslint-plugin-jsx-a11y` added (one justified disable on the
+  native dialog); About/timeline toggles unified onto `.compact-control`;
+  UFO departure scheduler extracted to `utils/ufoDepartureScheduler.ts`
+  with unit tests; `scripts/check-unused.mjs` guards dead exports/i18n
+  keys in CI; Lighthouse thresholds tightened (LCP 9s / 2.5 MB total);
+  latin-700 font preloaded; SSR server bundle excluded from the Pages
+  artifact; `engines` + `.nvmrc` pin Node; Playwright CI workers capped
+  at 2; pre-commit hook slimmed to fast guards + lint/unit.
 - **2026-12-09 — Agent guardrails.** Lint now bans nested ternaries;
   `scripts/check-css-refs.mjs` fails on referenced-but-undefined CSS custom
   properties and runs in CI; `npm run check` is the aggregate §20 gate;

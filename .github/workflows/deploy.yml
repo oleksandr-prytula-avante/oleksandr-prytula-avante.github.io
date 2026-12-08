@@ -36,6 +36,11 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      # The SSR server bundle is only used at build time for prerendering;
+      # keep it out of the published Pages artifact.
+      - name: Remove SSR server bundle from Pages artifact
+        run: rm -rf dist/server
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

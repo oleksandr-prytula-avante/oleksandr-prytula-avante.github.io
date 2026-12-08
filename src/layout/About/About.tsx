@@ -144,7 +144,7 @@ export function About() {
         <div className="about-panel__toggle-row">
           <button
             type="button"
-            className="control-label about-panel__toggle"
+            className="compact-control control-label about-panel__toggle"
             aria-expanded={isExpanded}
             aria-controls={detailsId}
             onClick={handleToggle}

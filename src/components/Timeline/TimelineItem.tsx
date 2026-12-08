@@ -43,6 +43,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
     SecondRowComponent,
     ThirdRowComponent,
     DetailsComponent,
+    hoveredSkill,
     onSkillEnter,
     onSkillLeave,
     shouldHideRightContent,
@@ -145,6 +146,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
                 <Tag
                   label={tag}
                   variant="experience"
+                  isActive={hoveredSkill === tag}
                   onSelectSkill={onSkillEnter}
                   onClearSkill={onSkillLeave}
                 />
@@ -179,7 +181,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
       aria-expanded={isExpanded}
       aria-controls={descriptionId}
       aria-label={`${isExpanded ? i18n.t(ETranslationKey.TimelineHideDetails) : i18n.t(ETranslationKey.TimelineExpandDetails)}: ${companyName}`}
-      className={`timeline-item__toggle control-label inline-flex shrink-0 items-center gap-1 transition-colors duration-200 ease-out ${
+      className={`compact-control timeline-item__toggle control-label inline-flex shrink-0 items-center gap-1 ${
         isToggleDisabled
           ? "cursor-not-allowed opacity-60"
           : "cursor-pointer hover:text-white"

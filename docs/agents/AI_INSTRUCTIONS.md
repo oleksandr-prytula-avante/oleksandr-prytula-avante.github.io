@@ -5,8 +5,11 @@ including Codex, Claude, and locally hosted/Ollama-based agents.
 
 ## Required startup reading
 
-Before inspecting or changing code, read this file and then read
-`docs/product/SITE_SPECIFICATION.md` in full. Read
+Before inspecting or changing code, read this file and
+`docs/agents/CODING_RULES.md`, then read
+`docs/product/SITE_SPECIFICATION.md` (in full for scenery/header,
+breakpoint, or acceptance-criteria work; routed sections otherwise —
+see the routing table below). Read
 `docs/architecture/PROJECT_STRUCTURE.md` before adding, moving, or renaming
 files. The specification is the source of truth for layout, responsive
 behavior, visual composition, accessibility, and verification. Do not infer

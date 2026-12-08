@@ -1,3 +1,7 @@
+// Touch/mouse gestures for the screenshot preview viewport: mouse pans
+// only while zoomed; horizontal touch swipes navigate only while
+// unzoomed. Pointer capture is set on mouse-drag so fast pans are not
+// lost when the pointer leaves the viewport mid-gesture.
 import { useRef, type PointerEvent } from "react";
 
 type ScreenshotGestureOptions = {

@@ -16,6 +16,10 @@ import {
 } from "@root/constants/hero";
 import { useTypingSequence } from "./useTypingSequence";
 
+// Step order is the on-screen reading order: hi → name → role →
+// toolkit heading → prompt. CTA buttons are not a typing step; they
+// reveal together once the prompt step finishes (see Info footer).
+
 type HeroTypingTexts = {
   hi: string;
   name: string;

@@ -12,6 +12,7 @@ export function isSectionHash(
 }
 
 export function getCurrentHash(): string {
+  // SSR/prerender has no window; callers fall back to the default hash.
   return typeof window === "undefined" ? "" : window.location.hash;
 }
 

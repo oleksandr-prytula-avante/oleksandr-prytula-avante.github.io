@@ -5,6 +5,8 @@ function isLocale(value: string | null): value is ELocale {
   return value !== null && LOCALE_VALUES.includes(value as ELocale);
 }
 
+// Precedence: explicit ?lang= query → persisted choice → browser
+// language → English. Runs after mount so SSR always starts in English.
 export function getPreferredBrowserLocale(): ELocale {
   if (typeof window === "undefined") {
     return ELocale.En;
@@ -24,7 +26,9 @@ export function getPreferredBrowserLocale(): ELocale {
 
   const lang = window.navigator.language.toLowerCase();
   const matchedBrowserLocale = LOCALE_VALUES.find((locale) => {
-    return lang.startsWith(locale);
+    // The Spanish locale code is "sp" while browsers report "es-*".
+    const browserPrefix = locale === ELocale.Sp ? "es" : locale;
+    return lang.startsWith(browserPrefix);
   });
 
   return matchedBrowserLocale ?? ELocale.En;

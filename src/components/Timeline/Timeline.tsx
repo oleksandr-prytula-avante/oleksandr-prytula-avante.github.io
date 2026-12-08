@@ -38,6 +38,7 @@ export function Timeline<TItem extends TimelineDataItem>(
   const {
     activeSectionHash,
     items,
+    hoveredSkill,
     onSkillEnter,
     onSkillLeave,
     FirstRowComponent,
@@ -190,6 +191,7 @@ export function Timeline<TItem extends TimelineDataItem>(
         SecondRowComponent={SecondRowComponent}
         ThirdRowComponent={ThirdRowComponent}
         DetailsComponent={DetailsComponent}
+        hoveredSkill={hoveredSkill}
         onSkillEnter={onSkillEnter}
         onSkillLeave={onSkillLeave}
         shouldHideRightContent={itemState.shouldHideRightContent}

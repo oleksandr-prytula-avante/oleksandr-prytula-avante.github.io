@@ -25,10 +25,10 @@ export function ProjectGallery({ item }: ProjectGalleryProps) {
 
   const screenshotIndexes = item.screenshots.map((_, index) => index);
   const featuredIndexes = screenshotIndexes.filter(
-    (index) => item.screenshots[index].featured,
+    (index) => item.screenshots[index]?.featured,
   );
   const remainingIndexes = screenshotIndexes.filter(
-    (index) => !item.screenshots[index].featured,
+    (index) => !item.screenshots[index]?.featured,
   );
 
   function handleAllScreenshotsToggle() {
@@ -43,7 +43,8 @@ export function ProjectGallery({ item }: ProjectGalleryProps) {
   }
 
   function renderTile(index: number) {
-    const screenshot = item.screenshots[index];
+    // Index always comes from mapping over item.screenshots itself.
+    const screenshot = item.screenshots[index]!;
     const caption = i18n.t(screenshot.captionKey);
 
     function handleTileClick(event: MouseEvent<HTMLButtonElement>) {
@@ -74,7 +75,7 @@ export function ProjectGallery({ item }: ProjectGalleryProps) {
   }
 
   return (
-    <div className="project-gallery mt-6 pb-2">
+    <div className="project-gallery pb-2">
       <h3 className="project-gallery__heading">
         {i18n.t(ETranslationKey.ProjectsFeaturedScreenshots)}
       </h3>

@@ -9,6 +9,7 @@ const DOCS = [
   "docs/product/SITE_SPECIFICATION.md",
   "docs/architecture/PROJECT_STRUCTURE.md",
   "docs/agents/AI_INSTRUCTIONS.md",
+  "docs/agents/CODING_RULES.md",
 ];
 
 const PATH_TOKEN = /`((?:src|tests|scripts|public|docs|\.github)\/[^`\s]+)`/g;

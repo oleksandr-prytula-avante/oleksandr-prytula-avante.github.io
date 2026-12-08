@@ -40,9 +40,13 @@ export function ScreenshotPreview({
   const viewportRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const activeThumbnailRef = useRef<HTMLButtonElement>(null);
+  // True only when the press started on the backdrop itself, so a drag
+  // that begins on the image and releases outside does not close (and
+  // an inside press cannot masquerade as a backdrop click).
   const startedOnBackdropRef = useRef(false);
   const [isZoomed, setIsZoomed] = useState(false);
-  const screenshot = screenshots[currentIndex];
+  // Callers guarantee a valid index into a non-empty screenshot list.
+  const screenshot = screenshots[currentIndex]!;
   const caption = i18n.t(screenshot.captionKey);
   const hasNavigation = screenshots.length > 1;
   const zoomLabel = i18n.t(
@@ -151,6 +155,7 @@ export function ScreenshotPreview({
   }, [isZoomed, currentIndex]);
 
   return (
+    /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- native <dialog> handles backdrop clicks and arrow-key navigation itself; handlers only observe them */
     <dialog
       ref={dialogRef}
       className="screenshot-preview"

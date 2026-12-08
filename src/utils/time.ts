@@ -83,6 +83,7 @@ export function buildPeriodLabel(
         }
       : parseYearMonth(endDate);
 
+  // Inclusive count: Apr 2020–Apr 2020 is one month, not zero.
   const monthDiff =
     (parsedEnd.year - parsedStart.year) * MONTHS_PER_YEAR +
     (parsedEnd.month - parsedStart.month) +

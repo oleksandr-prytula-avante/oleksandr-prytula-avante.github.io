@@ -29,43 +29,43 @@ export function startTypingSequence(
 
   function startStep(stepIndex: number) {
     if (isCancelled) return;
-    if (stepIndex >= steps.length) {
+
+    const step = steps[stepIndex];
+
+    if (!step) {
       onProgress({ stepIndex, visibleChars: 0, isStarted: false });
       onComplete();
       return;
     }
 
-    const step = steps[stepIndex];
+    const { charsPerTick = 1, length, intervalMs, delayMs } = step;
     let visibleChars = 0;
 
     function tick() {
       if (isCancelled) return;
-      visibleChars = Math.min(
-        visibleChars + (step.charsPerTick ?? 1),
-        step.length,
-      );
+      visibleChars = Math.min(visibleChars + charsPerTick, length);
       onProgress({ stepIndex, visibleChars, isStarted: true });
 
-      if (visibleChars >= step.length) {
+      if (visibleChars >= length) {
         startStep(stepIndex + 1);
       } else {
-        cancelPending = schedule(tick, step.intervalMs);
+        cancelPending = schedule(tick, intervalMs);
       }
     }
 
     function begin() {
       if (isCancelled) return;
       onProgress({ stepIndex, visibleChars, isStarted: true });
-      if (step.length === 0) {
+      if (length === 0) {
         startStep(stepIndex + 1);
       } else {
-        cancelPending = schedule(tick, step.intervalMs);
+        cancelPending = schedule(tick, intervalMs);
       }
     }
 
-    if (step.delayMs) {
+    if (delayMs) {
       onProgress({ stepIndex, visibleChars, isStarted: false });
-      cancelPending = schedule(begin, step.delayMs);
+      cancelPending = schedule(begin, delayMs);
     } else {
       begin();
     }

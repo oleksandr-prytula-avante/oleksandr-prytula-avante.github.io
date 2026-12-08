@@ -22,6 +22,7 @@ jobs:
       - run: npm run check:assets
       - run: npm run check:budgets
       - run: npm run check:css-refs
+      - run: npm run check:unused
 
   browsers:
     runs-on: ubuntu-latest

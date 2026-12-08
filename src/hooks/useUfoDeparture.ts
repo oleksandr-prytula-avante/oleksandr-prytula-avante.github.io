@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 
+import {
+  createUfoDepartureScheduler,
+  type UfoDepartureScheduler,
+} from "@root/utils/ufoDepartureScheduler";
+
 const UFO_DEPARTURE_MIN_DELAY_MS = 14_000;
 const UFO_DEPARTURE_MAX_DELAY_MS = 32_000;
 export const UFO_DEPARTURE_DURATION_MS = 1_200;
@@ -9,54 +14,29 @@ export type UfoDepartureChannel = "header" | "main";
 type DepartureChannelState = {
   listeners: Set<(isDeparting: boolean) => void>;
   subscriberCount: number;
-  isDeparting: boolean;
-  departureTimer?: number;
-  resetTimer?: number;
+  scheduler?: UfoDepartureScheduler;
 };
 
 // Departures are shared per channel so that duplicated instances of the
 // same UFO (closed mobile header and open-menu header) depart together
-// instead of jumping on independent random timers.
+// instead of jumping on independent random timers. The scheduling state
+// machine itself lives in utils/ufoDepartureScheduler (unit-tested).
 const channels = new Map<UfoDepartureChannel, DepartureChannelState>();
 
 function getChannelState(channel: UfoDepartureChannel) {
   let state = channels.get(channel);
 
   if (!state) {
-    state = { listeners: new Set(), subscriberCount: 0, isDeparting: false };
+    state = { listeners: new Set(), subscriberCount: 0 };
     channels.set(channel, state);
   }
 
   return state;
 }
 
-function getRandomDelay() {
-  return (
-    UFO_DEPARTURE_MIN_DELAY_MS +
-    Math.random() * (UFO_DEPARTURE_MAX_DELAY_MS - UFO_DEPARTURE_MIN_DELAY_MS)
-  );
-}
-
-function notifyListeners(state: DepartureChannelState) {
-  state.listeners.forEach((listener) => listener(state.isDeparting));
-}
-
-function scheduleDeparture(state: DepartureChannelState) {
-  state.departureTimer = window.setTimeout(() => {
-    state.isDeparting = true;
-    notifyListeners(state);
-
-    state.resetTimer = window.setTimeout(() => {
-      state.isDeparting = false;
-      notifyListeners(state);
-      scheduleDeparture(state);
-    }, UFO_DEPARTURE_DURATION_MS);
-  }, getRandomDelay());
-}
-
 export function useUfoDeparture(channel: UfoDepartureChannel = "main") {
   const [isDeparting, setIsDeparting] = useState(
-    () => getChannelState(channel).isDeparting,
+    () => channels.get(channel)?.scheduler?.isDeparting() ?? false,
   );
 
   useEffect(() => {
@@ -72,8 +52,16 @@ export function useUfoDeparture(channel: UfoDepartureChannel = "main") {
     state.listeners.add(setIsDeparting);
     state.subscriberCount += 1;
 
-    if (state.subscriberCount === 1) {
-      scheduleDeparture(state);
+    if (state.subscriberCount === 1 && !state.scheduler) {
+      state.scheduler = createUfoDepartureScheduler({
+        minDelayMs: UFO_DEPARTURE_MIN_DELAY_MS,
+        maxDelayMs: UFO_DEPARTURE_MAX_DELAY_MS,
+        durationMs: UFO_DEPARTURE_DURATION_MS,
+        onDepartingChange: (nextIsDeparting) => {
+          state.listeners.forEach((listener) => listener(nextIsDeparting));
+        },
+      });
+      state.scheduler.start();
     }
 
     return () => {
@@ -81,9 +69,8 @@ export function useUfoDeparture(channel: UfoDepartureChannel = "main") {
       state.subscriberCount -= 1;
 
       if (state.subscriberCount === 0) {
-        window.clearTimeout(state.departureTimer);
-        window.clearTimeout(state.resetTimer);
-        state.isDeparting = false;
+        state.scheduler?.stop();
+        channels.delete(channel);
       }
     };
   }, [channel]);

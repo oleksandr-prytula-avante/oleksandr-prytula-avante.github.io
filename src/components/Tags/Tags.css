@@ -30,6 +30,15 @@
   padding-bottom: 32px;
 }
 
+/* Tighter gaps in the mobile/tablet layout (tags themselves shrink via
+   responsive classes in Tag.tsx; the 44px coarse-pointer min-height
+   from main.css still applies). */
+@media (max-width: 1024px) {
+  .skill-tags {
+    gap: 6px;
+  }
+}
+
 @media (min-width: 1025px) {
   .skill-tags {
     overflow-y: auto;

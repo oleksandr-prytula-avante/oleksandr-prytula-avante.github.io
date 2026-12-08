@@ -22,7 +22,6 @@ import {
 import type { SkillInteractionProps } from "@root/components/types/skills";
 
 type InfoProps = SkillInteractionProps & {
-  hoveredSkill?: string | null;
   onSecondaryContentVisibilityChange: (isVisible: boolean) => void;
   onHeroPrintingStateChange: (isPrinting: boolean) => void;
 };

@@ -7,6 +7,10 @@ import {
 
 const TAG_SELECTOR = "[data-tag-label]";
 
+// Reveals desktop hero tags one-by-one in catalog order, row by row via
+// offsetTop row detection, smooth-scrolling the list exactly one row at
+// a time (spec §8). Degrades to all-visible when animation is disabled
+// or IntersectionObserver is unavailable.
 export function useTagRevealAnimation(
   labels: readonly string[],
   isEnabled: boolean,

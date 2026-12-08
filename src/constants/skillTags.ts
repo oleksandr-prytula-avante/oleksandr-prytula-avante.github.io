@@ -1,3 +1,6 @@
+// Canonical skill catalog: the single source for hero tags, timeline
+// technology ordering, and tag links. `common: true` marks hero-wall
+// membership; timeline data may only reference labels listed here.
 export const ALL_SKILL_TAGS = [
   {
     label: "JavaScript",

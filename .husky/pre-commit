@@ -20,4 +20,6 @@ if [ -n "$staged" ]; then
   echo "$staged" | xargs npx prettier --check || exit 1
 fi
 
-npm run lint && npm test && npm run build:pages && npm run check:assets && npm run check:budgets
+# Fast gate only; the full build/assets/budgets/Lighthouse checks run in
+# CI (and via `npm run check` locally before pushing).
+npm run lint && npm test

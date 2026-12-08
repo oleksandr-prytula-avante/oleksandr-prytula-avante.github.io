@@ -27,5 +27,5 @@ export type TimelineContentProps<TItem extends TimelineDataItem> =
     FirstRowComponent: ComponentType<{ item: TItem }>;
     SecondRowComponent: ComponentType<{ item: TItem }>;
     ThirdRowComponent: ComponentType<{ item: TItem }>;
-    DetailsComponent?: ComponentType<{ item: TItem }>;
+    DetailsComponent?: ComponentType<{ item: TItem }> | undefined;
   };

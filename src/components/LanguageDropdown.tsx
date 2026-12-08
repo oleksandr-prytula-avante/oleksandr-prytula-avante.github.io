@@ -33,6 +33,9 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
       return;
     }
 
+    // Hover-capable devices open on hover-enter (see handlePointerEnter);
+    // a real mouse click (detail > 0) just keeps it open instead of
+    // toggling it shut, while keyboard activation (detail === 0) toggles.
     if (
       event.detail > 0 &&
       window.matchMedia("(hover: hover) and (pointer: fine)").matches

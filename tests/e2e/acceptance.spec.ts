@@ -1,3 +1,6 @@
+// Acceptance contracts from SITE_SPECIFICATION §15, one test per
+// behavior (AC-prefixed names are guarded against §15 by a unit test).
+// Shared layout snapshots and cross-cutting behavior live in site.spec.ts.
 import { expect, test } from "@playwright/test";
 
 import { LINKS } from "../../src/constants/links";
@@ -449,4 +452,140 @@ test("AC-013 CV link is not focusable before the CTA reveal, then becomes focusa
   );
   await expect(cvLink).toHaveAttribute("tabindex", "-1", { timeout: 10_000 });
   await expect(cvLink).toHaveAttribute("tabindex", "0", { timeout: 20_000 });
+});
+
+test("AC-013 desktop navigation is disabled until hero secondary content is ready", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const firstNavLink = page.locator(".section-navigation__link").first();
+  // The very first paint can briefly render enabled (SSR/mobile-first
+  // initial state); poll until the disabled gate actually engages.
+  await expect
+    .poll(async () => firstNavLink.getAttribute("aria-disabled"), {
+      timeout: 10_000,
+    })
+    .toBe("true");
+  expect(await firstNavLink.getAttribute("href")).toBeNull();
+
+  await expect
+    .poll(async () => firstNavLink.getAttribute("aria-disabled"), {
+      timeout: 20_000,
+    })
+    .toBeNull();
+  await expect(firstNavLink).toHaveAttribute("href", "#about");
+});
+
+test("AC-013 social link tooltip appears on hover and focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const githubLink = page.locator(
+    'a[href="https://github.com/oleksandr-prytula-avante"]',
+  );
+  const tooltip = page.getByRole("tooltip", { name: "GitHub" });
+
+  await githubLink.hover();
+  await expect(tooltip).toContainText("GitHub");
+  await expect(tooltip).toHaveCSS("opacity", "1");
+
+  await page.mouse.move(200, 120);
+  await githubLink.focus();
+  await expect(tooltip).toHaveCSS("opacity", "1");
+});
+
+test("AC-007 hovering a hero tag highlights the same timeline tag", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#experience");
+
+  const omnoraItem = page.locator('[data-timeline-item-id="omnora"]');
+  const toggle = omnoraItem.locator(".timeline-item__toggle");
+  await expect(toggle).toBeEnabled({ timeout: 10_000 });
+  await toggle.click();
+  await expect(omnoraItem).toHaveClass(/timeline-item--expanded/, {
+    timeout: 10_000,
+  });
+
+  await page.locator(".hero-info .skill-tag", { hasText: "React" }).hover();
+  await expect(
+    omnoraItem.locator(".skill-tag", { hasText: "React" }),
+  ).toHaveAttribute("data-active", "true");
+});
+
+test("AC-017 screenshot thumbnail selection jumps to the chosen frame", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#projects");
+
+  const projectItem = page.locator(
+    '[data-timeline-item-id="project-omnora-authoring"]',
+  );
+  const detailsToggle = projectItem.locator(".timeline-item__toggle");
+  await expect(detailsToggle).toBeEnabled({ timeout: 10_000 });
+  await detailsToggle.click();
+  await page.locator(".project-gallery__preview").first().click();
+
+  const dialog = page.locator(".screenshot-preview");
+  const counter = dialog.locator(".screenshot-preview__counter");
+  await expect(dialog).toBeVisible();
+
+  await dialog.locator(".screenshot-preview__thumbnail").nth(4).click();
+  await expect(counter).toContainText("05 / 24");
+
+  await dialog.locator(".screenshot-preview__thumbnail").nth(0).click();
+  await expect(counter).toContainText("01 / 24");
+});
+
+test("AC-018 mobile menu language pill switches the locale", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#about");
+  await page.getByRole("button", { name: "Open menu" }).click();
+
+  await page
+    .locator("#mobile-header-menu button")
+    .filter({ hasText: /^DE$/ })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page).toHaveTitle(SEO_BY_LOCALE[ELocale.De].title);
+});
+
+test("AC-004 invalid hash is replaced with the default About section", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#bogus-section");
+  await expect(page).toHaveURL(/#about$/);
+  await expect(
+    page.locator(".section-carousel__panel[data-active='true']"),
+  ).toContainText("#Profile");
+});
+
+test("AC-018 language dropdown closes on Escape and outside click", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const trigger = page.getByRole("button", { name: "EN" });
+  const listbox = page.getByRole("listbox");
+
+  await trigger.click();
+  await expect(listbox).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+
+  await trigger.click();
+  await expect(listbox).toBeVisible();
+  await page.mouse.click(250, 450);
+  await expect(listbox).toBeHidden();
 });

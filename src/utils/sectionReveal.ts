@@ -10,5 +10,6 @@ export function getSectionRevealClassName(
       : `pointer-events-none opacity-0 ${isAnimated ? "min-[1025px]:translate-y-2" : ""}`,
   ]
     .filter(Boolean)
-    .join(" ");
+    .join(" ")
+    .trimEnd();
 }

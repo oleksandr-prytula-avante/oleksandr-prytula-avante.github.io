@@ -48,10 +48,11 @@ export function Main() {
 
   const skillInteractionHandlers = useMemo<SkillInteractionProps>(
     () => ({
+      hoveredSkill,
       onSkillEnter: setHoveredSkill,
       onSkillLeave: handleSkillLeave,
     }),
-    [handleSkillLeave],
+    [handleSkillLeave, hoveredSkill],
   );
 
   const sectionContent = useMemo<Record<ESection, ReactNode>>(
@@ -66,7 +67,6 @@ export function Main() {
 
   const infoContent = (
     <Info
-      hoveredSkill={hoveredSkill}
       {...skillInteractionHandlers}
       onSecondaryContentVisibilityChange={setShowSecondaryContent}
       onHeroPrintingStateChange={setIsHeroPrintingInProgress}

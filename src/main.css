@@ -189,7 +189,6 @@
   border-radius: 7px;
   font-size: var(--font-size-caption);
   line-height: 1.4;
-  color: white;
   cursor: pointer;
   transition:
     color 200ms ease-out,
@@ -361,6 +360,12 @@ body {
 @media (pointer: coarse) {
   :where(button, a, [role="button"], [role="option"]) {
     min-block-size: 44px;
+  }
+
+  /* Skill tags are dense inline links in a wall; keep them compact on
+     touch devices instead of inflating every pill to 44px tall. */
+  .skill-tag {
+    min-block-size: 0;
   }
 }
 

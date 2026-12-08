@@ -8,6 +8,9 @@ type AboutRevealScrollRefs = {
   revealRef: RefObject<HTMLDivElement | null>;
 };
 
+// Keeps the desktop About panel scrolled to the story start after the
+// expand transition (grid-template-rows). transitionend is the primary
+// trigger; the timeout is a fallback for interrupted transitions.
 export function useAboutRevealScroll(
   isDesktopViewport: boolean,
   isExpanded: boolean,

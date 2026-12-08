@@ -20,6 +20,10 @@ root.
 
 - [`agents/AI_INSTRUCTIONS.md`](agents/AI_INSTRUCTIONS.md) — shared workflow
   rules for Codex, Claude, Ollama-based agents, and other automation.
+- [`agents/CODING_RULES.md`](agents/CODING_RULES.md) — code style, styling,
+  i18n, testing, and git-hygiene rules for coding agents.
+- [`../OPENCODE.md`](../OPENCODE.md) — OpenCode project setup (MCP, skills,
+  commands) for this repository.
 
 Root-level `AGENTS.md`, `CLAUDE.md`, and `OLLAMA.md` are intentionally small
 discovery adapters. Canonical instructions live under `docs/` and must not be

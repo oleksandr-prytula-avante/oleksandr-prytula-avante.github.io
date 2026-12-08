@@ -1,4 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect -- DOM measurement and animation phase synchronization require effect updates. */
+// Desktop timeline focus machine: Idle → Preparing → Entering → Focused
+// → Exiting. Geometry (per-item shift from the first row) is measured
+// from the live DOM before Entering so CSS transforms animate from
+// correct positions; see spec §10/§18 before touching timings here.
 import {
   useCallback,
   useEffect,
@@ -67,15 +71,15 @@ export function useTimelineFocus({
       listElement.querySelectorAll<HTMLElement>("[data-timeline-item-id]"),
     );
 
-    if (itemElements.length === TIMELINE_EMPTY_STATE_VALUE) {
+    const firstElement = itemElements[TIMELINE_FIRST_ITEM_INDEX];
+
+    if (!firstElement) {
       setFocusShiftById(null);
       return;
     }
 
-    const firstTop =
-      itemElements[TIMELINE_FIRST_ITEM_INDEX].getBoundingClientRect().top;
-    const firstItemId =
-      itemElements[TIMELINE_FIRST_ITEM_INDEX].dataset.timelineItemId;
+    const firstTop = firstElement.getBoundingClientRect().top;
+    const firstItemId = firstElement.dataset.timelineItemId;
     const nextShiftById: Record<string, number> = {};
 
     itemElements.forEach((itemElement) => {
@@ -110,6 +114,8 @@ export function useTimelineFocus({
 
     measureFocusShiftFromLayout();
 
+    // Two frames: re-measure after layout settles, then start Entering
+    // so the transform animates from settled geometry (not mid-layout).
     let secondRafId = TIMELINE_EMPTY_STATE_VALUE;
 
     const firstRafId = window.requestAnimationFrame(() => {

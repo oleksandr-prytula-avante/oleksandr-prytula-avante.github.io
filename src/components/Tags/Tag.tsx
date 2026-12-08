@@ -4,7 +4,7 @@ import type { SkillInteractionProps } from "@root/components/types/skills";
 
 type TagProps = {
   label: string;
-  href?: string;
+  href?: string | undefined;
   isActive?: boolean;
   variant?: "default" | "experience";
   onSelectSkill: SkillInteractionProps["onSkillEnter"];
@@ -23,7 +23,7 @@ export function Tag(props: TagProps) {
   const resolvedHref = href ?? SKILL_HREF_BY_LABEL[label];
   const displayLabel = toDisplayText(label);
   const baseClassName = [
-    "subtle-border relative rounded-full border px-3 py-1 text-[13px] uppercase tracking-normal transition-colors duration-200 ease-out",
+    "subtle-border relative rounded-full border px-3 py-1 text-[13px] uppercase tracking-normal transition-colors duration-200 ease-out max-[1025px]:px-2 max-[1025px]:py-[1px] max-[1025px]:text-[11px]",
     variant === "experience" ? "my-1" : "",
   ]
     .filter(Boolean)
