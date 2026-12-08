@@ -15,7 +15,6 @@ export const EN_TRANSLATIONS: Translations = {
     "It is a browser-based platform for creating corporate training videos with AI. It turns expert interviews, documents, presentations, and screen recordings into structured learning materials with voiceovers, AI avatars, subtitles, quizzes, branded visuals, and reusable templates. Teams can combine different source formats, review and refine lessons together, and adapt the same content for different audiences without rebuilding every module from scratch. The platform supports translation into 140 languages, export to SCORM, xAPI, and MP4, and integration with LMS platforms and corporate portals. It helps organizations accelerate training content creation, employee onboarding, and knowledge sharing while keeping production workflows consistent, easy to update, and ready to scale across departments.",
   [ETranslationKey.ProjectsScreenshots]: "Screenshots",
   [ETranslationKey.ProjectsFeaturedScreenshots]: "Featured screenshots",
-  [ETranslationKey.ProjectsRole]: "Role",
   [ETranslationKey.ProjectsComingSoon]: "More projects coming soon.",
   [ETranslationKey.ProjectsOpenScreenshot]: "Open screenshot preview",
   [ETranslationKey.ProjectsClosePreview]: "Close preview",

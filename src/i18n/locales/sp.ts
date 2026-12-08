@@ -13,7 +13,6 @@ export const SP_TRANSLATIONS: Translations = {
     "Es una plataforma basada en navegador para crear vídeos de formación corporativa con IA. Convierte entrevistas con expertos, documentos, presentaciones y grabaciones de pantalla en materiales de aprendizaje estructurados con locuciones, avatares de IA, subtítulos, cuestionarios, identidad visual y plantillas reutilizables. Los equipos pueden combinar distintas fuentes, revisar y mejorar las lecciones de forma colaborativa y adaptar el mismo contenido a diferentes audiencias sin reconstruir cada módulo desde cero. La plataforma admite traducciones a 140 idiomas, exportación a SCORM, xAPI y MP4, e integración con plataformas LMS y portales corporativos. Ayuda a acelerar la creación de contenidos, la incorporación de empleados y el intercambio de conocimiento, manteniendo procesos consistentes, fáciles de actualizar y preparados para crecer entre departamentos.",
   [ETranslationKey.ProjectsScreenshots]: "Capturas de pantalla",
   [ETranslationKey.ProjectsFeaturedScreenshots]: "Capturas destacadas",
-  [ETranslationKey.ProjectsRole]: "Rol",
   [ETranslationKey.ProjectsComingSoon]: "Pronto habrá más proyectos.",
   [ETranslationKey.ProjectsOpenScreenshot]: "Abrir vista previa de la captura",
   [ETranslationKey.ProjectsClosePreview]: "Cerrar vista previa",

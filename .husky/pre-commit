@@ -1,3 +1,23 @@
 #!/bin/sh
 
+# Block generated/local artifacts from being committed.
+if git diff --cached --name-only | grep -E '^(dist/|test-results/|output/)|(^|/)\.DS_Store$'; then
+  echo "Blocked artifact paths are staged (dist/, test-results/, output/, .DS_Store)."
+  exit 1
+fi
+
+# Block likely secrets in added lines: password/secret/token assignments
+# with a quoted value of 8+ characters.
+if git diff --cached -U0 --no-color | grep -E '^\+' | grep -qiE "(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'][^\"' ]{8,}"; then
+  echo "Possible secret in staged diff — aborting commit."
+  exit 1
+fi
+
+# Format-check staged source/docs files only (fast feedback before the
+# full gate below).
+staged=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx|css|md|json|yml|yaml)$' || true)
+if [ -n "$staged" ]; then
+  echo "$staged" | xargs npx prettier --check || exit 1
+fi
+
 npm run lint && npm test && npm run build:pages && npm run check:assets && npm run check:budgets

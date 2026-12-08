@@ -13,7 +13,6 @@ export const DE_TRANSLATIONS: Translations = {
     "Es ist eine browserbasierte Plattform zur Erstellung von Schulungsvideos für Unternehmen mit KI. Experteninterviews, Dokumente, Präsentationen und Bildschirmaufnahmen werden in strukturierte Lernmaterialien mit Sprachaufnahmen, KI-Avataren, Untertiteln, Quizzen, gebrandeten visuellen Elementen und wiederverwendbaren Vorlagen umgewandelt. Teams können unterschiedliche Quellen kombinieren, Lektionen gemeinsam prüfen und überarbeiten sowie dieselben Inhalte für verschiedene Zielgruppen anpassen, ohne jedes Modul von Grund auf neu zu erstellen. Die Plattform unterstützt Übersetzungen in 140 Sprachen, den Export nach SCORM, xAPI und MP4 sowie die Integration in LMS-Plattformen und Unternehmensportale. Sie beschleunigt die Erstellung von Lerninhalten, das Onboarding und den Wissensaustausch und hält die Abläufe konsistent, leicht aktualisierbar und über Abteilungen hinweg skalierbar.",
   [ETranslationKey.ProjectsScreenshots]: "Bildschirmfotos",
   [ETranslationKey.ProjectsFeaturedScreenshots]: "Ausgewählte Screenshots",
-  [ETranslationKey.ProjectsRole]: "Rolle",
   [ETranslationKey.ProjectsComingSoon]: "Weitere Projekte folgen in Kürze.",
   [ETranslationKey.ProjectsOpenScreenshot]:
     "Vorschau des Bildschirmfotos öffnen",

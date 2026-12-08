@@ -75,10 +75,6 @@ export function ProjectGallery({ item }: ProjectGalleryProps) {
 
   return (
     <div className="project-gallery mt-6 pb-2">
-      <p className="project-gallery__role">
-        {i18n.t(ETranslationKey.ProjectsRole)}:{" "}
-        {i18n.t(ETranslationKey.ExperienceOmnoraJobTitle)}
-      </p>
       <h3 className="project-gallery__heading">
         {i18n.t(ETranslationKey.ProjectsFeaturedScreenshots)}
       </h3>

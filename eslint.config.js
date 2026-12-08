@@ -27,6 +27,7 @@ export default defineConfig([
         },
       ],
       semi: ["error", "always"],
+      "no-nested-ternary": "error",
     },
     languageOptions: {
       ecmaVersion: 2020,

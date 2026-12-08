@@ -55,21 +55,35 @@ export function SectionCarousel({
 
     let cancelled = false;
     let frame = 0;
+    let correctionTimer: number | undefined;
     void document.fonts.ready.then(() => {
       if (cancelled) return;
       frame = window.requestAnimationFrame(() => {
-        if (hash === getCurrentHash()) {
-          document
-            .getElementById(hash.slice(1))
-            ?.scrollIntoView({ behavior: "instant" });
+        if (hash !== getCurrentHash()) {
+          initialHash.current = "";
+          return;
         }
+
+        const target = document.getElementById(hash.slice(1));
+        target?.scrollIntoView({ behavior: "instant" });
         initialHash.current = "";
+
+        // Font/image layout shifts after the first scroll can move the
+        // target back under the fixed 96px header (observed in WebKit
+        // reloads). Re-scroll once if the heading ended up too high.
+        correctionTimer = window.setTimeout(() => {
+          if (cancelled || hash !== getCurrentHash()) return;
+          if (target && target.getBoundingClientRect().top < 92) {
+            target.scrollIntoView({ behavior: "instant" });
+          }
+        }, 350);
       });
     });
 
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(correctionTimer);
     };
   }, [activeHash, isDesktopViewport, isLineVisible]);
 

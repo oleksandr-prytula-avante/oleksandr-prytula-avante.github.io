@@ -20,18 +20,14 @@ export function HeaderNavigation(props: HeaderNavigationProps) {
     const isItemDisabled = isAllItemsDisabled || (isDisabled ?? false);
 
     if (isItemDisabled) {
-      return layout === "mobile" ? (
+      return (
         <span
           key={href}
-          className="inline-flex w-full cursor-not-allowed py-2 text-white/40"
-          aria-disabled="true"
-        >
-          {label}
-        </span>
-      ) : (
-        <span
-          key={href}
-          className="section-navigation__link"
+          className={
+            layout === "mobile"
+              ? "section-navigation__link w-full"
+              : "section-navigation__link"
+          }
           aria-disabled="true"
         >
           <span>{label}</span>
@@ -43,16 +39,12 @@ export function HeaderNavigation(props: HeaderNavigationProps) {
       return (
         <a
           key={href}
-          className={
-            isActive
-              ? "inline-flex w-full cursor-pointer py-2 text-[color:var(--color-accent)] no-underline"
-              : "inline-flex w-full cursor-pointer py-2 text-white no-underline transition-colors duration-200 ease-out hover:text-[color:var(--color-accent)] focus-visible:text-[color:var(--color-accent)]"
-          }
+          className="section-navigation__link w-full"
           href={href}
           aria-current={isActive ? "page" : undefined}
           onClick={onItemClick}
         >
-          {label}
+          <span>{label}</span>
         </a>
       );
     }

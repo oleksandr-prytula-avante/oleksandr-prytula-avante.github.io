@@ -116,7 +116,7 @@ export function Header(props: HeaderProps) {
 
         <MobileLanguageSwitcher isDisabled={isLanguageDisabled} />
 
-        <nav className="mx-auto mt-10 flex w-full max-w-80 flex-col items-center gap-2 text-[1.5rem] uppercase">
+        <nav className="mx-auto mt-10 flex w-full max-w-80 flex-col items-center gap-2 text-[13px] tracking-[0.08em] uppercase">
           <HeaderNavigation
             layout="mobile"
             activeHash={activeHash}

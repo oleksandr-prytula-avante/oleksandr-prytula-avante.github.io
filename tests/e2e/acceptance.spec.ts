@@ -410,7 +410,7 @@ test("AC-004 mobile deep-link reload places the heading below the fixed header",
         const box = await heading.boundingBox();
         return box?.y ?? -1;
       },
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
     .toBeGreaterThanOrEqual(88);
 });

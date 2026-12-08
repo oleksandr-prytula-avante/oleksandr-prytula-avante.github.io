@@ -102,7 +102,6 @@ export const enum ETranslationKey {
   ProjectsOmnoraCategory = "projects.omnora.category",
   ProjectsScreenshots = "projects.screenshots",
   ProjectsFeaturedScreenshots = "projects.featuredScreenshots",
-  ProjectsRole = "projects.role",
   ProjectsComingSoon = "projects.comingSoon",
   ProjectsOpenScreenshot = "projects.openScreenshot",
   ProjectsClosePreview = "projects.closePreview",

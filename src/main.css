@@ -207,9 +207,10 @@
   pointer-events: none;
 }
 
+/* Hover/focus matches the About toggle's computed behavior: the border
+   turns accent while the (white) text color stays white. */
 .compact-control:is(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: var(--color-accent);
-  color: var(--color-accent);
 }
 
 @media (max-width: 1024px) {

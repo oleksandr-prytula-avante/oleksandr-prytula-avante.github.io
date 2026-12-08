@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
 // Guard against documentation drift: every backticked repository path in
@@ -41,4 +41,30 @@ test("documentation references to repository files exist", () => {
   }
 
   assert.deepEqual(missing, []);
+});
+
+test("AC ids referenced by test names exist in the specification", () => {
+  const spec = readFileSync("docs/product/SITE_SPECIFICATION.md", "utf8");
+  const defined = new Set(
+    [...spec.matchAll(/###\s+(AC-\d+)\s*—/g)].map((match) => match[1]),
+  );
+  assert.ok(defined.size > 0, "no AC headings found in the specification");
+
+  const referenced = new Set<string>();
+  const testFiles = readdirSync("tests", { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".ts"));
+
+  for (const file of testFiles) {
+    const text = readFileSync(`tests/${file}`, "utf8");
+    for (const match of text.matchAll(/test\("([^"]+)"/g)) {
+      const acId = match[1].match(/AC-\d+/);
+      if (acId) referenced.add(acId[0]);
+    }
+  }
+
+  assert.deepEqual(
+    [...referenced].filter((id) => !defined.has(id)),
+    [],
+  );
 });

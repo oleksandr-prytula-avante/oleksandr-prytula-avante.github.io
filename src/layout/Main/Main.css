@@ -300,6 +300,11 @@
   width: 100vw;
   height: var(--scenery-height);
   flex-shrink: 0;
+  /* Extend to the viewport bottom edge, ignoring the dialog's bottom
+     padding (mirrors the pb-[max(...)] on the dialog in Header.tsx). */
+  margin-bottom: calc(
+    -1 * max(2.5rem, calc(2.5rem + env(safe-area-inset-bottom)))
+  );
   margin-left: 0;
   overflow: hidden;
   background: var(--color-bg);
@@ -504,6 +509,7 @@
 }
 
 .ufo--departing {
+  animation-delay: 0s;
   animation-duration: var(--ufo-departure-duration);
   animation-iteration-count: 1;
   animation-direction: normal;

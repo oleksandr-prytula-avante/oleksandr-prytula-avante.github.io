@@ -2,13 +2,7 @@
   padding-right: 8px;
 }
 
-.project-gallery__role {
-  font-weight: 500;
-  color: rgb(255 255 255 / 72%);
-}
-
 .project-gallery__heading {
-  margin-top: var(--space-section);
   margin-bottom: var(--space-control);
   font-size: var(--font-size-meta);
   font-weight: 500;

@@ -42,17 +42,13 @@ export function Links({ size = "default", isVisible = true }: LinksProps) {
         return (
           <Tooltip key={href} content={text}>
             <a
-              className={
-                isLarge
-                  ? "subtle-border subtle-border--quiet relative flex h-[3rem] w-[3rem] items-center justify-center rounded-full border bg-white/2 transition-colors duration-200 ease-out hover:bg-white/8"
-                  : "subtle-border subtle-border--quiet relative flex h-10 w-10 items-center justify-center rounded-full border bg-white/2 transition-colors duration-200 ease-out hover:bg-white/8"
-              }
+              className="subtle-border subtle-border--quiet relative flex h-10 w-10 items-center justify-center rounded-full border bg-white/2 transition-colors duration-200 ease-out hover:bg-white/8"
               href={href}
               aria-label={text}
               target="_blank"
               rel="noreferrer"
             >
-              <IconComponent isLarge={isLarge} />
+              <IconComponent />
             </a>
           </Tooltip>
         );

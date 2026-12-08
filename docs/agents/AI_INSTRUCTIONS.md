@@ -11,7 +11,11 @@ Before inspecting or changing code, read this file and then read
 files. The specification is the source of truth for layout, responsive
 behavior, visual composition, accessibility, and verification. Do not infer
 intended behavior from a broken screenshot or from the current implementation
-when it conflicts with the specification.
+when it conflicts with the specification. For localized tasks, read only
+the routed sections below (find them via the specification Contents
+headings first) and reserve full-spec reading for scenery/header,
+breakpoint, or acceptance-criteria work — keep context spend proportional
+to the change.
 
 ## Task routing (read these specification sections first)
 
@@ -32,14 +36,11 @@ Authoritative definition of done: specification §20. Minimum gate for most
 changes:
 
 ```bash
-npm run format:check
-npm run lint
-npm test
-npm run build:pages
-npm run check:assets
-npm run check:budgets
-git diff --check
+npm run check
 ```
+
+(`npm run check` aggregates format, lint, unit tests, Pages build,
+assets, budgets, CSS-reference and diff-whitespace checks.)
 
 Add `npm run test:e2e` for UI/CSS/runtime changes and
 `npm run check:lighthouse` for performance-sensitive changes. Report any
@@ -75,6 +76,39 @@ command that could not be run instead of claiming it passed.
     for usages first: component CSS consumes shared tokens from
     `src/main.css`, and a token defined beside a dead utility class may
     still be load-bearing elsewhere (e.g. the timeline rail gradient).
+
+## Pitfalls learned (do not rediscover these)
+
+- **CSS custom properties:** deleting a class/variable from `main.css`
+  can silently break component sheets that only `var()`-consume it
+  (the timeline rail gradient). `npm run check:css-refs` now guards
+  referenced-but-undefined tokens; grep before removing tokens.
+- **Tailwind arbitrary values:** spaces inside `calc()`/`max()` break the
+  class (padding silently becomes 0). Use underscores
+  (`pb-[max(2.5rem,calc(2.5rem_+_env(safe-area-inset-bottom)))]`).
+- **`:last-child` transforms:** styling keyed on `:last-child` flips when
+  a conditional sibling mounts later (hero toolkit heading jumped 10px).
+  Prefer `:nth-child(n)` for fixed-position rows.
+- **Duplicated instances that must stay in sync** (header UFO in closed
+  header vs. open menu) need a shared page clock for CSS animation phase
+  and a shared timer channel — independent mount-time animations jump.
+- **TypingText reserve:** the hidden reserve copy doubles `textContent`;
+  assert with substring + CSS checks, not exact text equality.
+- **Playwright config emulates `prefers-reduced-motion: reduce` globally**
+  (no typing, no CSS animation). Tests that need running animations must
+  call `page.emulateMedia({ reducedMotion: "no-preference" })` first.
+- **Stale preview servers:** `reuseExistingServer` may serve an old
+  `dist/` on port 4173 during manual checks/entry runs. Rebuild first and
+  kill stale listeners (`lsof -ti:4173 | xargs kill`) when in doubt.
+- **WebKit scroll restoration** after reload can land a deep-link heading
+  under the fixed header; the carousel already corrective-re-scrolls —
+  assert with `expect.poll`, never fixed sleeps.
+- **Throwaway node scripts** must live in the repo root to resolve
+  `@playwright/test` (ESM resolution from /tmp fails); delete them after
+  use and never write credentials into files — env vars only.
+- **Destructive shell globs** (`rm` with patterns) have deleted tracked
+  docs in the working tree before; check `git status` after bulk deletes
+  and restore from HEAD if needed.
 
 ## Current mobile-header invariants
 

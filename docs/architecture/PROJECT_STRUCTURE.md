@@ -8,6 +8,7 @@ another. It is intended for both human contributors and coding agents.
 ```text
 .
 ├── .github/                  # CI and deployment workflows
+├── .opencode/                # Project agent skills/commands (optional tooling)
 ├── docs/
 │   ├── agents/               # Canonical automation instructions
 │   ├── architecture/         # Repository and code-organization rules
@@ -134,10 +135,11 @@ Before adding or moving files, confirm that the change improves ownership,
 discoverability, or dependency isolation. Afterward run:
 
 ```bash
-npx prettier --check .
+npm run format:check
 npm run lint
 npm test
-npm run build
+npm run build:pages
+npm run check:css-refs
 ```
 
 Run the relevant Playwright tests for any UI, path, or runtime change. Pure

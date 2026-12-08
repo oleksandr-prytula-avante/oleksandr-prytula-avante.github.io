@@ -111,6 +111,8 @@ npm run test:e2e:update
 npm run check:assets
 npm run check:budgets
 npm run check:lighthouse
+npm run check:css-refs
+npm run check
 npm run optimize:svg
 ```
 
@@ -181,7 +183,9 @@ Do not use absolute source paths for new assets unless the path is intentionally
 - `src/constants/links.ts` — external links.
 - `src/constants/assets.ts` — public images, SVG imports, and CV path.
 - `src/constants/animations.ts` — timing values only; component-specific class strings do not belong here.
-- `src/i18n/translations.ts` — all localized copy.
+- `src/i18n/translations.ts` — composition of the per-locale dictionaries
+  in `src/i18n/locales/` (`en.ts`, `ru.ts`, `sp.ts`, `de.ts`); keys are
+  registered once in `ETranslationKey` (`src/enums/i18n.ts`).
 - `src/enums/` — stable identifiers for sections, locales, links, timeline phases, education, and experience.
 - `src/utils/` — pure reusable helpers such as locale, text, time, section, typing, and reveal logic. Palette tokens are declarative CSS in
   `src/main.css` (`@theme`); there is no runtime style injection.
@@ -236,7 +240,7 @@ Do not use absolute source paths for new assets unless the path is intentionally
 
 - Controls use thin, low-opacity white borders by default.
 - Focus-visible states must remain visible and use the orange accent.
-- Rounded shapes are restrained: pills for tags/language controls, small rounded rectangles for More/Profile controls, circles for timeline logos and social links.
+- Rounded shapes are restrained: pills for tags/language controls, small rounded rectangles for More/Profile controls, circles for timeline logos and social links. Hero CTA buttons and the gallery toggle share that compact-control style (`.compact-control` in `src/main.css`).
 - Do not create a new button style when an existing timeline/compact control style is appropriate.
 
 ### Dashes and separators
@@ -350,6 +354,11 @@ The source of truth is `SECTION_NAV_ITEMS` in `src/constants/sections.ts`. Never
 - Selecting a valid section closes the menu.
 - A desktop media-query change closes the menu automatically.
 - The menu must not create horizontal overflow after full-bleed scene changes.
+- Menu links, language pills, and social icons reuse the desktop header
+  controls' text and styles (13px nav links with the active-dot indicator,
+  quiet-border white-text language buttons, 40px social icon buttons).
+- The lower mountain scene extends to the viewport bottom edge, ignoring
+  the dialog's bottom padding (negative margin mirroring it).
 
 ## 7. Hero and Info specification
 
@@ -389,8 +398,9 @@ Required behavior:
   “View projects” (`#projects`) compact controls immediately to its right
   (`compact-control` in `src/main.css`, matching the About/Profile and
   timeline More buttons' metrics: 30px min-height — 36px below 1025px —
-  4×9px padding, 7px radius, caption size, white text by default, orange
-  border/text on hover/focus/expanded).
+  4×9px padding, 7px radius, caption size, white text retained on
+  hover/focus/expanded with the border turning orange — the same computed
+  hover behavior as the About/Profile toggle).
   The row is right-aligned on desktop and left-aligned below 1025px; below
   640px it stacks (prompt first, controls under it).
 - Location is not shown in the hero. The `AboutLocation` translation
@@ -531,7 +541,7 @@ focus state, rail geometry, scrolling, and interaction locking.
 - Timeline logos and rail remain aligned vertically.
 - The first rail segment starts at the same visual level as the first item/logo content, not arbitrarily above it.
 - Timeline content and secondary metadata are white; muted metadata uses reduced opacity, not gray blocks that look inactive.
-- More buttons use the compact control style: small rounded rectangle, neutral border by default, orange border/text on hover/focus/expanded.
+- More buttons use the compact control style: small rounded rectangle, neutral border by default, orange border on hover/focus/expanded with white text retained.
 - Text must not jump horizontally when a row changes state.
 - Timeline details have a small right padding on desktop to keep text away from the scrollbar; this padding is removed on smaller screens.
 
@@ -581,10 +591,9 @@ The current project timeline contains the Omnora Authoring project.
 
 ### Gallery
 
-- The gallery opens with a localized role line (the project’s job title from
-  the Experience translations) followed by a featured group: screenshots
-  flagged `featured: true` in `src/constants/projects.ts` (currently four)
-  in two columns under a localized “Featured screenshots” heading.
+- The gallery opens with a featured group: screenshots flagged
+  `featured: true` in `src/constants/projects.ts` (currently four) in two
+  columns under a localized “Featured screenshots” heading.
 - A pill toggle with `aria-expanded`/`aria-controls` and the total
   screenshot count reveals the remaining screenshots in the three-column
   grid. Preview indices always refer to the full screenshot list.
@@ -643,6 +652,7 @@ Current screenshot metadata is maintained in `src/constants/projects.ts`; do not
 - The main desktop UFO uses a slow multi-phase drift with small vertical bob and rotation.
 - The desktop and mobile-header UFO variants use distinct timing/trajectories.
 - Each UFO may occasionally make a randomized, short departure across the viewport and then return to its scene; this is intentional decorative motion, not a layout transition.
+- The duplicated header UFOs (closed mobile header and open-menu header) share one drift phase locked to the page clock and one departure channel (`useUfoDeparture("header")`), so opening the menu never jumps the UFO. Departure always starts at keyframe 0 (`animation-delay: 0s`).
 - No opacity animation should make the UFO disappear unexpectedly.
 - Normal drift must be smooth at the endpoints; the only abrupt movement is the explicit randomized departure.
 - `prefers-reduced-motion: reduce` disables decorative UFO animation.
@@ -671,7 +681,9 @@ If white text overlaps a bright mist/nebula edge:
 - `useLocale` detects the preferred browser locale after mount.
 - Locale is persisted under the configured local-storage key.
 - Unknown/missing translation values fall back to English, then the key.
-- All user-facing strings belong in `src/i18n/translations.ts` and are addressed by `ETranslationKey`.
+- All user-facing strings belong in the locale dictionaries under
+  `src/i18n/locales/` (composed by `src/i18n/translations.ts`) and are
+  addressed by `ETranslationKey`.
 
 ### Translation requirements
 
@@ -943,7 +955,7 @@ For visual changes, verify a load without a hash and a direct load or reload wit
 
 | Task                       | Primary files                                                                                                                                                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero copy/typing           | `src/layout/Info.tsx`, `src/constants/animations.ts`, `src/constants/hero.ts`, `src/i18n/translations.ts`                                                               |
+| Hero copy/typing           | `src/layout/Info.tsx`, `src/hooks/useHeroTyping.ts`, `src/constants/animations.ts`, `src/constants/hero.ts`, `src/i18n/translations.ts`                                 |
 | Profile summary/story      | `src/layout/About/About.tsx`, `src/layout/About/About.css`, `src/constants/about.ts`, `src/i18n/translations.ts`                                                        |
 | Section order/hash         | `src/constants/sections.ts`, `src/utils/sections.ts`, `src/hooks/useActiveSectionHash.ts`                                                                               |
 | Navigation colors/menu     | `src/components/Header.tsx`, `src/components/HeaderNavigation/HeaderNavigation.tsx`, `src/components/HeaderNavigation/HeaderNavigation.css`, `src/layout/Main/Main.css` |
@@ -951,7 +963,7 @@ For visual changes, verify a load without a hash and a direct load or reload wit
 | Experience                 | `src/constants/experience.ts`, `src/layout/Experience/`, `src/components/Timeline/`                                                                                     |
 | Projects/gallery           | `src/constants/projects.ts`, `src/layout/Projects/`, `src/components/ScreenshotPreview.*`                                                                               |
 | Education                  | `src/constants/education.ts`, `src/layout/Education/`, `src/components/Timeline/`                                                                                       |
-| Scenery/UFO                | `src/components/illustrations/`, `src/layout/Main/Main.css`, `src/constants/assets.ts`                                                                                  |
+| Scenery/UFO                | `src/components/illustrations/`, `src/components/illustrations/Ufo.tsx`, `src/hooks/useUfoDeparture.ts`, `src/layout/Main/Main.css`, `src/constants/assets.ts`          |
 | Locale/content             | `src/enums/i18n.ts`, `src/i18n/types.ts`, `src/i18n/useLocale.ts`, `src/i18n/translations.ts`                                                                           |
 | Asset paths/CV             | `src/constants/assets.ts`, `src/constants/paths.ts`, `public/assets/`, `index.html`                                                                                     |
 | Quality gates              | `tests/`, `playwright.config.ts`, `lighthouserc.cjs`, `scripts/check-assets.mjs`, `scripts/check-budgets.mjs`                                                           |
@@ -964,7 +976,7 @@ A site change is complete when:
 - existing navigation, accessibility, localization, and reduced-motion behavior still work;
 - the change does not duplicate data or introduce an unused component/constant;
 - the visual result is checked at the relevant desktop, tablet, and mobile sizes;
-- `npm run format:check`, `npm run build:pages`, `npm test`, `npm run check:assets`, `npm run check:budgets`, and `git diff --check` pass;
+- `npm run format:check`, `npm run build:pages`, `npm test`, `npm run check:assets`, `npm run check:budgets`, `npm run check:css-refs`, and `git diff --check` pass (or the aggregate `npm run check`);
 - any remaining visual limitation or unavailable verification tool is explicitly reported;
 - a commit/push is performed only when explicitly requested by the user.
 
@@ -1054,7 +1066,9 @@ one visual component. At the same viewport size:
 - opening the dialog adds no landscape-only top padding and causes no
   horizontal overflow;
 - the lower mountain scene has viewport-aligned left and right edges despite
-  the dialog's horizontal content padding;
+  the dialog's horizontal content padding, and its bottom edge aligns with
+  the viewport bottom edge (dialog bottom padding is mirrored by a negative
+  margin on the scene);
 - exactly one comet and one UFO are visible in either state.
 
 Verify this contract at 390×844, 844×390, 768×1024, and 1024×768. Use
@@ -1131,6 +1145,18 @@ Note: This portfolio site includes large artistic SVG illustrations (night-sky.s
 Append dated entries when a decision intentionally changes behavior agents
 might otherwise "restore". Newest first.
 
+- **2026-12-09 — Agent guardrails.** Lint now bans nested ternaries;
+  `scripts/check-css-refs.mjs` fails on referenced-but-undefined CSS custom
+  properties and runs in CI; `npm run check` is the aggregate §20 gate;
+  `scripts/visual-check.mjs` captures the standard viewport matrix; a PR
+  template carries the verification checklist. `AI_INSTRUCTIONS.md` gained
+  a pitfalls section from session incidents.
+- **2026-12-09 — Mobile menu consistency.** The open mobile menu now
+  reuses the desktop navigation link style (13px, letter-spacing, active
+  dot, accent focus outline), desktop-matching language buttons (white
+  text, quiet border), and desktop-size (40px) social icon buttons. The
+  lower mountain scene extends to the viewport bottom edge instead of
+  stopping at the dialog's bottom padding.
 - **2026-12-09 — Completion pass.** All 24 project screenshots recaptured
   from stage.omnora.com (WebP masters at 3456×1820, dimensions updated in
   `src/constants/projects.ts`; thumbs and AVIF twins regenerated).
