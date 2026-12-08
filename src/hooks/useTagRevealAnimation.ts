@@ -7,9 +7,12 @@ import {
 
 const TAG_SELECTOR = "[data-tag-label]";
 
-// Reveals desktop hero tags one-by-one in catalog order, row by row via
-// offsetTop row detection, smooth-scrolling the list exactly one row at
-// a time (spec §8). Degrades to all-visible when animation is disabled
+// Reveals desktop hero tags one-by-one in catalog order, row by row.
+// Rows are detected in container-content coordinates (rects relative to
+// the list, not page offsetTop — mixing the two made the list scroll
+// after the first row instead of filling the visible space). The list
+// scrolls by one row only when the next row lies entirely below the
+// fold (spec §8). Degrades to all-visible when animation is disabled
 // or IntersectionObserver is unavailable.
 export function useTagRevealAnimation(
   labels: readonly string[],
@@ -42,12 +45,19 @@ export function useTagRevealAnimation(
       Array.from(tagsContainer.querySelectorAll<HTMLElement>(TAG_SELECTOR));
     const isRevealed = (element: HTMLElement) =>
       revealedRef.current.has(element.dataset.tagLabel ?? "");
+    // Element top in scroll-content coordinates of the list container:
+    // viewport-relative rects normalized by the container's own rect and
+    // current scrollTop (stable while the container scrolls).
+    const getContentTop = (element: HTMLElement) =>
+      element.getBoundingClientRect().top -
+      tagsContainer.getBoundingClientRect().top +
+      tagsContainer.scrollTop;
     const getRow = (rowTop: number) =>
       getElements()
-        .filter((element) => Math.abs(element.offsetTop - rowTop) <= 1)
+        .filter((element) => Math.abs(getContentTop(element) - rowTop) <= 1)
         .sort((left, right) =>
-          left.offsetTop !== right.offsetTop
-            ? left.offsetTop - right.offsetTop
+          getContentTop(left) !== getContentTop(right)
+            ? getContentTop(left) - getContentTop(right)
             : (order.get(left.dataset.tagLabel ?? "") ?? 0) -
               (order.get(right.dataset.tagLabel ?? "") ?? 0),
         );
@@ -75,18 +85,16 @@ export function useTagRevealAnimation(
         return;
       }
 
-      const nextRowTop = nextElement.offsetTop;
-      const nextRowBottom = getRow(nextRowTop).reduce(
-        (bottom, element) =>
-          Math.max(bottom, element.offsetTop + element.offsetHeight),
-        nextRowTop,
-      );
+      const nextRowTop = getContentTop(nextElement);
       const isScrollable =
         tagsContainer.scrollHeight > tagsContainer.clientHeight + 1 &&
         window.getComputedStyle(tagsContainer).overflowY !== "visible";
+      // Scroll only when the next row starts below the visible fold —
+      // partially visible rows reveal in place first, so the visible
+      // space fills before the list ever scrolls.
       const shouldScroll =
         isScrollable &&
-        nextRowBottom >
+        nextRowTop >=
           tagsContainer.scrollTop +
             tagsContainer.clientHeight -
             TAG_SCROLL_BOTTOM_INSET_PX;
@@ -120,7 +128,9 @@ export function useTagRevealAnimation(
         if (visible.length === 0) return;
 
         isSequenceRunning = true;
-        revealRow(Math.min(...visible.map((element) => element.offsetTop)));
+        revealRow(
+          Math.min(...visible.map((element) => getContentTop(element))),
+        );
       },
       { root: tagsContainer, threshold: 0.01 },
     );

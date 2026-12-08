@@ -462,11 +462,14 @@ On a scrollable desktop tag list:
 
 1. The first visible row starts revealing one tag at a time in catalog order.
 2. Tags in the active row appear at a short, regular interval; the whole row must not pop in at once.
-3. When the row is complete, the list smoothly scrolls by one detected row distance.
+3. The list does not scroll while the next unrevealed row is at least
+   partly visible — the visible space fills first. Only when the next row
+   lies entirely below the fold does the list smoothly scroll by one
+   detected row distance.
 4. The next row starts revealing immediately after that short scroll; it must not wait for the entire tag wall or a long post-animation timeout.
 5. The process ends cleanly at the last row and never loops back to already revealed tags.
 
-The current implementation uses a short `TAG_REVEAL_STAGGER_MS` interval between individual tags, a shorter `TAG_REVEAL_DURATION_MS` for each tag’s visual entrance, and `offsetTop` row detection to calculate the one-row scroll distance. These values are implementation details, but the one-by-one/one-row interaction is a product requirement.
+The current implementation uses a short `TAG_REVEAL_STAGGER_MS` interval between individual tags, a shorter `TAG_REVEAL_DURATION_MS` for each tag’s visual entrance, and container-relative rect row detection to calculate the one-row scroll distance. (Page-offset `offsetTop` values must not be mixed with container `scrollTop` — that made the list scroll after the first row.) These values are implementation details, but the one-by-one/one-row interaction is a product requirement.
 
 On mobile/tablet, the tag list is not a fixed-height scroll box. Tags must remain available in page flow; animation may be sequential, but visibility cannot depend on an inaccessible internal scroll position.
 
@@ -953,7 +956,7 @@ For visual changes, verify a load without a hash and a direct load or reload wit
 - Decorative scenery uses nested stacking contexts and negative z-index layers; changing `isolation`, `overflow`, or z-index can make the sky/UFO disappear or overlap content.
 - The mobile menu has content padding while its scenery is full-bleed; changing menu padding can affect scene geometry.
 - Timeline focus geometry is measured from live DOM positions. Avoid changing item heights or transforms without rechecking focus transitions.
-- The tag reveal logic depends on `offsetTop`, `IntersectionObserver`, and scrollable desktop layout. Changes to flex wrapping, padding, or overflow can change row detection.
+- The tag reveal logic depends on container-relative rect geometry, `IntersectionObserver`, and scrollable desktop layout. Changes to flex wrapping, padding, or overflow can change row detection.
 - The About reveal scroll depends on the `grid-template-rows` transition and a fallback timeout. If animation duration changes, update the fallback constant.
 - Translation strings can change layout width and line wrapping. Always check at least English and Russian after content edits.
 - Playwright snapshots deliberately cover Chromium, Firefox, and WebKit.
