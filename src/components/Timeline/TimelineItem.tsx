@@ -185,7 +185,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
         isToggleDisabled
           ? "cursor-not-allowed opacity-60"
           : "cursor-pointer hover:text-white"
-      } max-[1025px]:hidden`}
+      } compact-control--desktop-only`}
     >
       <span>
         {isExpanded

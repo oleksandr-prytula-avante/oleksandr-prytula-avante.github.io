@@ -114,6 +114,7 @@ npm run check:lighthouse
 npm run check:css-refs
 npm run check:unused
 npm run check
+node scripts/visual-check.mjs
 npm run optimize:svg
 ```
 
@@ -449,6 +450,10 @@ prioritizes this same set.
 - Active/hovered tags coordinate with timeline technology tags through `SkillInteractionProps`.
 - Tags must remain readable and must not become permanently orange after a transient hover.
 - Tags are pills with consistent horizontal/vertical padding and gap.
+- Below 1025px tags shrink (11px font, 8px horizontal / 3px vertical
+  padding, 6px wall gaps) and are exempt from the generic 44px
+  coarse-pointer min-height — dense inline links trade target height
+  for density.
 - Main toolkit tags are slightly more compact than large timeline visuals where required by the current responsive style.
 
 ### Reveal behavior
@@ -564,7 +569,8 @@ focus state, rail geometry, scrolling, and interaction locking.
 - Items remain in normal document flow.
 - Items render their summary rows only; highlights, technology tags, and
   project details are desktop-expanded content (the dormant mobile-toggle
-  path was removed in the 2026-12-08 pass).
+  path was removed in the 2026-12-08 pass). The More toggle is
+  desktop-only and hidden below 1025px.
 - Desktop focus/dimming behavior must not be forced onto mobile.
 - Timeline content must be readable without an internal horizontal scroll.
 - Logo circles remain proportional and must not be clipped by the left edge.
@@ -1158,6 +1164,11 @@ might otherwise "restore". Newest first.
   latin-700 font preloaded; SSR server bundle excluded from the Pages
   artifact; `engines` + `.nvmrc` pin Node; Playwright CI workers capped
   at 2; pre-commit hook slimmed to fast guards + lint/unit.
+- **2026-12-09 — Mobile tags and More toggle.** Skill tags shrink below
+  1025px (11px, tighter padding/gaps, exempt from the 44px coarse-pointer
+  min-height). The timeline More toggle is hidden below 1025px via
+  `compact-control--desktop-only` (layered Tailwind `hidden` utilities lose
+  to the unlayered `.compact-control` display rule).
 - **2026-12-09 — Agent guardrails.** Lint now bans nested ternaries;
   `scripts/check-css-refs.mjs` fails on referenced-but-undefined CSS custom
   properties and runs in CI; `npm run check` is the aggregate §20 gate;
