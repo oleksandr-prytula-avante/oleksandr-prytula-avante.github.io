@@ -1,5 +1,5 @@
-import { SVG_ASSET_PATHS } from "../../constants/assets";
-import { SvgImage } from "../SvgImage";
+import { SVG_ASSET_PATHS } from "@root/constants/assets";
+import { SvgImage } from "@root/components/SvgImage";
 
 type PortfolioMarkProps = {
   alt: string;

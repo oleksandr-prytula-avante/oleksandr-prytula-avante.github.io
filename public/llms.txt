@@ -1,0 +1,33 @@
+# Oleksandr Prytula — Full-Stack Software Engineer
+
+> Portfolio and résumé of Oleksandr (Alex) Prytula, a full-stack software
+> engineer with 10+ years of experience across e-learning, e-commerce,
+> marketplaces, trading, insurance, and healthcare. Based in Ukraine,
+> working remotely with international and distributed teams of 3–20
+> engineers. English: advanced professional proficiency.
+
+## Sections
+
+- [About](https://opryavante.dev/?lang=en#about): profile, domains, and engineering approach
+- [Experience](https://opryavante.dev/?lang=en#experience): Omnora (2020–2026), DigitalSuits, Code & Care, LANARS
+- [Projects](https://opryavante.dev/?lang=en#projects): Omnora Authoring — browser-based corporate training video platform with AI, SCORM/xAPI export, and LMS integrations
+- [Education](https://opryavante.dev/?lang=en#education): Master's in Software Engineering (DUET), Binary Studio Academy, Kryvyi Rih National University
+
+## Core toolkit
+
+TypeScript, React, Next.js, Node.js, Python, FastAPI, PostgreSQL, GraphQL,
+Docker, Kubernetes, AWS, Playwright, Tailwind CSS, Redis, WebSockets,
+Microservices, Jest, Git. Full catalog is available on the site.
+
+## Links
+
+- [CV (PDF)](https://opryavante.dev/assets/pdf/cv.pdf)
+- GitHub: https://github.com/oleksandr-prytula-avante
+- LinkedIn: https://www.linkedin.com/in/oleksandr-prytula-avante
+- LeetCode: https://leetcode.com/u/oleksandr-prytula-avante/
+- Email: oleksandr.prytula.avante@gmail.com
+
+## Locales
+
+English (default), Russian, Spanish, and German editions are available via
+the `?lang=` parameter, for example `https://opryavante.dev/?lang=de`.

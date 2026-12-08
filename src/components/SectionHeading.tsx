@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { SCALE_X_VISIBLE, SCALE_X_HIDDEN } from "../constants/sections";
+import { SCALE_X_VISIBLE, SCALE_X_HIDDEN } from "@root/constants/sections";
 
 type SectionHeadingProps = {
   title: ReactNode;

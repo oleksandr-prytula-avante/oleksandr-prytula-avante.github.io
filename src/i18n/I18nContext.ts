@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { ELocale } from "./types";
 import type { ETranslationKey } from "./types";
 
-export type I18nContextValue = {
+type I18nContextValue = {
   locale: ELocale;
   setLocale: Dispatch<SetStateAction<ELocale>>;
   t: (key: ETranslationKey) => string;

@@ -1,10 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type SyntheticEvent,
+} from "react";
 
-import { useActiveSectionHash } from "../hooks/useActiveSectionHash";
-import { useI18n } from "../hooks/useI18n";
-import { ESection, toSectionHash } from "../utils/sections";
-import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "../constants/mediaQueries";
-import { ETranslationKey } from "../i18n/types";
+import { useActiveSectionHash } from "@root/hooks/useActiveSectionHash";
+import { useI18n } from "@root/hooks/useI18n";
+import { ESection, toSectionHash } from "@root/utils/sections";
+import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "@root/constants/mediaQueries";
+import { ETranslationKey } from "@root/i18n/types";
 
 import { LanguageDropdown } from "./LanguageDropdown";
 import { Links } from "./Links";
@@ -45,7 +51,7 @@ export function Header(props: HeaderProps) {
     }
   }, [isMobileMenuOpen]);
 
-  useEffect(function () {
+  useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_MIN_WIDTH_MEDIA_QUERY);
 
     function handleViewportChange(event: MediaQueryListEvent) {
@@ -57,24 +63,30 @@ export function Header(props: HeaderProps) {
 
     mediaQuery.addEventListener("change", handleViewportChange);
 
-    return function () {
+    return () => {
       mediaQuery.removeEventListener("change", handleViewportChange);
     };
   }, []);
 
-  useEffect(
-    function () {
-      mobileMenuRef.current?.close();
-      /* eslint-disable-next-line react-hooks/set-state-in-effect */
-      setIsMobileMenuOpen(false);
-    },
-    [activeHash],
-  );
+  useEffect(() => {
+    mobileMenuRef.current?.close();
+    /* eslint-disable-next-line react-hooks/set-state-in-effect */
+    setIsMobileMenuOpen(false);
+  }, [activeHash]);
 
   function handleMobileMenuClose() {
     mobileMenuRef.current?.close();
     setIsMobileMenuOpen(false);
     mobileMenuButtonRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleMobileMenuOpen() {
+    setIsMobileMenuOpen(true);
+  }
+
+  function handleMobileMenuCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault();
+    handleMobileMenuClose();
   }
 
   let mobileMenu = null;
@@ -85,11 +97,8 @@ export function Header(props: HeaderProps) {
         id="mobile-header-menu"
         ref={mobileMenuRef}
         aria-label={i18n.t(ETranslationKey.A11yOpenMenu)}
-        onCancel={(event) => {
-          event.preventDefault();
-          handleMobileMenuClose();
-        }}
-        className={`fixed inset-0 z-[100] m-0 h-dvh min-h-dvh max-h-none w-screen max-w-none flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[color:var(--color-bg)] px-24 pb-[max(2.5rem,calc(2.5rem + env(safe-area-inset-bottom)))] pt-0 text-white open:flex ${MOBILE_HEADER_HORIZONTAL_PADDING_CLASS}`}
+        onCancel={handleMobileMenuCancel}
+        className={`fixed inset-0 z-[100] m-0 h-dvh min-h-dvh max-h-none w-screen max-w-none flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[color:var(--color-bg)] px-24 pb-[max(2.5rem,calc(2.5rem_+_env(safe-area-inset-bottom)))] pt-0 text-white open:flex ${MOBILE_HEADER_HORIZONTAL_PADDING_CLASS}`}
       >
         <div className="mobile-menu-header relative flex h-24 shrink-0 items-center justify-between">
           <HeaderScene />
@@ -139,7 +148,7 @@ export function Header(props: HeaderProps) {
           ref={mobileMenuButtonRef}
           type="button"
           className={`${MENU_ICON_BUTTON_CLASS} min-[1025px]:hidden`}
-          onClick={() => setIsMobileMenuOpen(true)}
+          onClick={handleMobileMenuOpen}
           aria-label={
             isMobileMenuOpen
               ? i18n.t(ETranslationKey.A11yCloseMenu)

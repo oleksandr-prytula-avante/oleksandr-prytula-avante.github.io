@@ -4,7 +4,7 @@ export function useDropdownMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(function () {
+  useEffect(() => {
     function onPointerDown(event: PointerEvent) {
       const targetNode = event.target as Node | null;
 
@@ -26,22 +26,22 @@ export function useDropdownMenu() {
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
 
-    return function () {
+    return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, []);
 
-  const open = useCallback(function () {
+  const open = useCallback(() => {
     setIsOpen(true);
   }, []);
 
-  const close = useCallback(function () {
+  const close = useCallback(() => {
     setIsOpen(false);
   }, []);
 
-  const toggle = useCallback(function () {
-    setIsOpen(function (prev) {
+  const toggle = useCallback(() => {
+    setIsOpen((prev) => {
       return !prev;
     });
   }, []);

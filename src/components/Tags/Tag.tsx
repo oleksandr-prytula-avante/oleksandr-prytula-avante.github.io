@@ -1,6 +1,6 @@
-import { SKILL_HREF_BY_LABEL } from "../../constants/skillTags";
-import { toDisplayText } from "../../utils/text";
-import type { SkillInteractionProps } from "../types/skills";
+import { SKILL_HREF_BY_LABEL } from "@root/constants/skillTags";
+import { toDisplayText } from "@root/utils/text";
+import type { SkillInteractionProps } from "@root/components/types/skills";
 
 type TagProps = {
   label: string;

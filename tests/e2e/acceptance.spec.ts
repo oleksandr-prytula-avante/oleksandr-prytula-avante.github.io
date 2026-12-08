@@ -112,14 +112,15 @@ test("screenshot preview wraps, zooms, closes, and restores focus", async ({
   const dialog = page.locator(".screenshot-preview");
   const counter = dialog.locator(".screenshot-preview__counter");
   await expect(dialog).toBeVisible();
-  await expect(counter).toContainText("01 / 24");
+  // The first gallery tile is the first featured screenshot (index 1).
+  await expect(counter).toContainText("02 / 24");
 
   await dialog.getByRole("button", { name: "Previous screenshot" }).click();
-  await expect(counter).toContainText("24 / 24");
-  await dialog.getByRole("button", { name: "Next screenshot" }).click();
   await expect(counter).toContainText("01 / 24");
-  await page.keyboard.press("ArrowRight");
+  await dialog.getByRole("button", { name: "Next screenshot" }).click();
   await expect(counter).toContainText("02 / 24");
+  await page.keyboard.press("ArrowRight");
+  await expect(counter).toContainText("03 / 24");
 
   const zoom = dialog.locator("button[aria-pressed]");
   await expect(zoom).toHaveAccessibleName("View at actual size");
@@ -137,4 +138,315 @@ test("screenshot preview wraps, zooms, closes, and restores focus", async ({
   await dialog.getByRole("button", { name: "Close preview" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();
+});
+
+test("AC-005 hero CTA buttons fit 280px and 320px widths in all locales", async ({
+  page,
+}) => {
+  for (const width of [280, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+
+    for (const locale of [ELocale.En, ELocale.Ru, ELocale.Sp, ELocale.De]) {
+      await page.goto(`/?lang=${locale}`);
+      const footer = page.locator(".hero-info__footer");
+
+      for (const selector of [
+        'a[href="/assets/pdf/cv.pdf"]',
+        'a[href="#projects"]',
+      ]) {
+        const link = footer.locator(selector);
+        await expect(link).toBeVisible();
+        const box = await link.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      }
+    }
+  }
+});
+
+test("AC-006 desktop profile keys are capitalized and toggle reveals the story", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+  await expect(page.getByText("#Profile", { exact: true })).toBeVisible();
+
+  const property = page.locator(".summary-code__property").first();
+  await expect(property).toHaveCSS("text-transform", "capitalize");
+
+  const toggle = page.getByRole("button", { name: /get to know each other/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".about-panel__story-block").first()).toBeVisible();
+});
+
+test("AC-006 mobile profile hides the code summary and shows the story directly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#about");
+  await expect(page.locator(".summary-code")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: /get to know each other/ }),
+  ).toHaveCount(0);
+  await expect(page.locator(".about-panel__story-block").first()).toBeVisible();
+});
+
+test("AC-007 hero tag uses accent text and border on focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const firstTag = page.locator(".skill-tag").first();
+  await firstTag.focus();
+  await expect(firstTag).toHaveCSS("color", "rgb(255, 101, 46)");
+  await expect(firstTag).toHaveCSS("border-top-color", "rgb(255, 101, 46)");
+});
+
+test("AC-008 timeline renders newest-first; desktop toggle focuses and collapses", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#experience");
+
+  const ids = await page
+    .locator("[data-timeline-item-id]")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-timeline-item-id")),
+    );
+  const experienceIdsInOrder = ids.filter((id) =>
+    ["omnora", "digitalsuits", "code-and-care", "lanars"].includes(id ?? ""),
+  );
+  expect(experienceIdsInOrder).toEqual([
+    "omnora",
+    "digitalsuits",
+    "code-and-care",
+    "lanars",
+  ]);
+
+  const firstItem = page.locator('[data-timeline-item-id="omnora"]');
+  const toggle = firstItem.locator(".timeline-item__toggle");
+  await expect(toggle).toBeEnabled({ timeout: 10_000 });
+  await toggle.click();
+  await expect(firstItem).toHaveClass(/timeline-item--expanded/, {
+    timeout: 10_000,
+  });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  await toggle.click();
+  await expect(firstItem).not.toHaveClass(/timeline-item--expanded/, {
+    timeout: 10_000,
+  });
+});
+
+test("AC-008 mobile timeline hides expansion toggles", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#experience");
+  await expect(
+    page.locator('[data-timeline-item-id="omnora"] .timeline-item__toggle'),
+  ).toBeHidden();
+});
+
+test("AC-009 project gallery is desktop-only with featured screenshots first", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/?lang=en#projects");
+  const projectItem = page.locator(
+    '[data-timeline-item-id="project-omnora-authoring"]',
+  );
+  await expect(projectItem.locator(".timeline-row--meta")).toBeHidden();
+
+  await page.setViewportSize({ width: 1025, height: 768 });
+  const toggle = projectItem.locator(".timeline-item__toggle");
+  await expect(toggle).toBeEnabled({ timeout: 10_000 });
+  await toggle.click();
+  await expect(page.getByText("Featured screenshots")).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(
+    page.locator(".project-gallery__grid--featured .project-gallery__tile"),
+  ).toHaveCount(4);
+});
+
+test("AC-017 mobile menu pads bottom content by at least 40px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#about");
+  await page.getByRole("button", { name: "Open menu" }).click();
+
+  const paddingBottom = await page
+    .locator("#mobile-header-menu")
+    .evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).paddingBottom),
+    );
+  expect(paddingBottom).toBeGreaterThanOrEqual(40);
+});
+
+test("AC-017 screenshot touch swipe, pan, and backdrop-origin guard behave", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#projects");
+
+  const projectItem = page.locator(
+    '[data-timeline-item-id="project-omnora-authoring"]',
+  );
+  const detailsToggle = projectItem.locator(".timeline-item__toggle");
+  await expect(detailsToggle).toBeEnabled({ timeout: 10_000 });
+  await detailsToggle.click();
+  await page.locator(".project-gallery__preview").first().click();
+
+  const dialog = page.locator(".screenshot-preview");
+  const counter = dialog.locator(".screenshot-preview__counter");
+  const viewport = dialog.locator(".screenshot-preview__viewport");
+  await expect(dialog).toBeVisible();
+  await expect(counter).toContainText("02 / 24");
+
+  // Touch swipe left advances to the next screenshot.
+  await viewport.evaluate((element) => {
+    const fire = (type: string, clientX: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          isPrimary: true,
+          pointerId: 7,
+          pointerType: "touch",
+          clientX,
+          clientY: 300,
+        }),
+      );
+    fire("pointerdown", 300);
+    fire("pointerup", 120);
+  });
+  await expect(counter).toContainText("03 / 24");
+
+  // Zoom, then pan with the mouse: scroll position must change.
+  await dialog.locator("button[aria-pressed]").click();
+  await expect(viewport).toHaveAttribute("data-zoomed", "true");
+  const before = await viewport.evaluate((element) => ({
+    left: element.scrollLeft,
+    top: element.scrollTop,
+  }));
+  const box = await viewport.boundingBox();
+  expect(box).not.toBeNull();
+  const centerX = box!.x + box!.width / 2;
+  const centerY = box!.y + box!.height / 2;
+  await page.mouse.move(centerX, centerY);
+  await page.mouse.down();
+  await page.mouse.move(centerX + 140, centerY - 70, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      viewport.evaluate((element) => ({
+        left: element.scrollLeft,
+        top: element.scrollTop,
+      })),
+    )
+    .not.toEqual(before);
+
+  // Press inside the content, release on the backdrop: must not close.
+  // The dialog is centered with a 24px backdrop margin, so (10, 10) is
+  // genuine backdrop area outside the dialog box.
+  await page.mouse.move(centerX, centerY);
+  await page.mouse.down();
+  await page.mouse.move(10, 10);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+
+  // A genuine backdrop press/release closes the dialog.
+  await page.mouse.click(10, 10);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("AC-018 invalid locale falls back to English; browser locale detected on fresh page", async ({
+  browser,
+  page,
+}) => {
+  await page.goto("/?lang=xx");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  const context = await browser.newContext({ locale: "de-DE" });
+  const freshPage = await context.newPage();
+  await freshPage.goto("/");
+  await expect(freshPage.locator("html")).toHaveAttribute("lang", "de");
+  await context.close();
+});
+
+test("AC-002 resizing from mobile to desktop preserves the active section", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#experience");
+  await page.waitForTimeout(1500);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const experiencePanel = page.locator(
+    ".section-carousel__panel[data-active='true']",
+  );
+  await expect(experiencePanel).toContainText("Omnora");
+  await expect(page.locator(".site-header")).toBeVisible();
+});
+
+test("AC-004 mobile deep-link reload places the heading below the fixed header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=en#projects");
+  await page.reload();
+
+  const heading = page
+    .locator(".resume-mobile-section[data-active='true']")
+    .first();
+  // Scroll restoration after reload settles asynchronously (notably in
+  // WebKit under parallel load), so poll until the heading clears the
+  // fixed 96px header instead of sampling it once.
+  await expect
+    .poll(
+      async () => {
+        const box = await heading.boundingBox();
+        return box?.y ?? -1;
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThanOrEqual(88);
+});
+
+test("AC-005 reduced-motion hero shows the full text immediately", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const role = page.locator(".hero-info p", {
+    hasText: "Full-Stack Software Engineer",
+  });
+  await expect(role).toBeVisible();
+  // textContent includes the hidden typing reserve; assert the completed
+  // string and the uppercase presentation separately.
+  await expect(role).toContainText("Full-Stack Software Engineer");
+  await expect(role).toHaveCSS("text-transform", "uppercase");
+  await expect(
+    page.locator('.hero-info__footer a[href="/assets/pdf/cv.pdf"]'),
+  ).toHaveAttribute("tabindex", "0");
+});
+
+test("AC-013 CV link is not focusable before the CTA reveal, then becomes focusable", async ({
+  page,
+}) => {
+  // The shared Playwright config emulates reduced motion (typing disabled);
+  // re-enable motion so the typing sequence actually runs in this test.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?lang=en#about");
+
+  const cvLink = page.locator(
+    '.hero-info__footer a[href="/assets/pdf/cv.pdf"]',
+  );
+  await expect(cvLink).toHaveAttribute("tabindex", "-1", { timeout: 10_000 });
+  await expect(cvLink).toHaveAttribute("tabindex", "0", { timeout: 20_000 });
 });

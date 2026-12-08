@@ -1,13 +1,13 @@
 import { COMPANY_LOGO_PATHS } from "./assets";
-import { EExperience } from "../enums/experience";
-import { ETranslationKey } from "../i18n/types";
+import { EExperience } from "@root/enums/experience";
+import { ETranslationKey } from "@root/i18n/types";
 import type {
   DatedTimelineItem,
   TimelineTextKeys,
-} from "../components/Timeline/types";
+} from "@root/components/types/timeline";
 import type { SkillTagLabel } from "./skillTags";
 
-export { EExperience } from "../enums/experience";
+export { EExperience } from "@root/enums/experience";
 
 export type ExperienceTimelineItem = DatedTimelineItem & {
   id: EExperience;

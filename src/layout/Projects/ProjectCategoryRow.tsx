@@ -1,7 +1,7 @@
-import type { ProjectTimelineItem } from "../../constants/projects";
-import { useI18n } from "../../hooks/useI18n";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { ProjectCodeIcon } from "../../components/icons/ProjectCodeIcon";
+import type { ProjectTimelineItem } from "@root/constants/projects";
+import { useI18n } from "@root/hooks/useI18n";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { ProjectCodeIcon } from "@root/components/icons/ProjectCodeIcon";
 
 type ProjectCategoryRowProps = {
   item: ProjectTimelineItem;

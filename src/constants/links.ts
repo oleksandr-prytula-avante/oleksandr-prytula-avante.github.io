@@ -1,7 +1,7 @@
-import { ETranslationKey } from "../i18n/types";
-import { ELink } from "../enums/links";
+import { ETranslationKey } from "@root/i18n/types";
+import { ELink } from "@root/enums/links";
 
-export { ELink } from "../enums/links";
+export { ELink } from "@root/enums/links";
 
 type LinkItem = {
   id: ELink;

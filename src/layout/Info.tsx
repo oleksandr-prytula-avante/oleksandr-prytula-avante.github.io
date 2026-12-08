@@ -1,37 +1,25 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 
-import { Tags } from "../components/Tags/Tags";
-import { CV_PATH } from "../constants/paths";
+import { Tags } from "@root/components/Tags/Tags";
+import { ESection, toSectionHash } from "@root/utils/sections";
+import { CV_PATH } from "@root/constants/paths";
 import {
   DESKTOP_MIN_WIDTH_MEDIA_QUERY,
   MIN_ANIMATED_VIEWPORT_MEDIA_QUERY,
-} from "../constants/mediaQueries";
-import {
-  HI_TYPING_INTERVAL_MS,
-  ROLE_TYPING_INTERVAL_MS,
-  ENGINEERING_TOOLKIT_TYPING_INTERVAL_MS,
-  NAME_TYPING_INTERVAL_MS,
-  NEED_MORE_DETAILS_TYPING_INTERVAL_MS,
-  CV_DOWNLOAD_TYPING_INTERVAL_MS,
-  HERO_TYPING_STEP_DOUBLE_CHARS,
-} from "../constants/animations";
-import { SectionHeading } from "../components/SectionHeading";
-import { useI18n } from "../hooks/useI18n";
-import { useMediaQuery } from "../hooks/useMediaQuery";
-import { useTypingSequence } from "../hooks/useTypingSequence";
-import { ETranslationKey } from "../i18n/types";
-import { TypingCursor } from "../components/TypingCursor";
-import { TypingText } from "../components/TypingText";
+} from "@root/constants/mediaQueries";
+import { SectionHeading } from "@root/components/SectionHeading";
+import { useHeroTyping } from "@root/hooks/useHeroTyping";
+import { useI18n } from "@root/hooks/useI18n";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { ETranslationKey } from "@root/i18n/types";
+import { TypingCursor } from "@root/components/TypingCursor";
+import { TypingText } from "@root/components/TypingText";
 import {
   DEFAULT_CHAR_COUNT,
   DISABLED_TAB_INDEX,
   ENABLED_TAB_INDEX,
-  ENGINEERING_TOOLKIT_COLON_EXTRA_LENGTH,
-  ENGINEERING_TOOLKIT_COLON_TRIM_INDEX,
-  NAME_TYPING_START_DELAY_MS,
-  NEED_MORE_DETAILS_START_DELAY_MS,
-} from "../constants/hero";
-import type { SkillInteractionProps } from "../components/types/skills";
+} from "@root/constants/hero";
+import type { SkillInteractionProps } from "@root/components/types/skills";
 
 type InfoProps = SkillInteractionProps & {
   hoveredSkill?: string | null;
@@ -57,91 +45,43 @@ export function Info(props: InfoProps) {
   const hiText = i18n.t(ETranslationKey.HeroHiIm);
   const nameText = i18n.t(ETranslationKey.HeroName);
   const surnameText = i18n.t(ETranslationKey.HeroSurname);
-  const fullNameLength = nameText.length + surnameText.length;
   const roleText = i18n.t(ETranslationKey.HeroRole);
   const engineeringToolkitText = i18n.t(ETranslationKey.HeroEngineeringToolkit);
-  const engineeringToolkitBaseText = engineeringToolkitText.endsWith(":")
-    ? engineeringToolkitText.slice(0, ENGINEERING_TOOLKIT_COLON_TRIM_INDEX)
-    : engineeringToolkitText;
-  const engineeringToolkitTotalLength =
-    engineeringToolkitBaseText.length + ENGINEERING_TOOLKIT_COLON_EXTRA_LENGTH;
   const needMoreDetailsText = i18n.t(ETranslationKey.HeroNeedMoreDetails);
   const cvDownloadText = i18n.t(ETranslationKey.HeroCvDownload);
-  const steps = useMemo(
-    () => [
-      {
-        length: hiText.length,
-        intervalMs: HI_TYPING_INTERVAL_MS,
-        charsPerTick: HERO_TYPING_STEP_DOUBLE_CHARS,
-      },
-      {
-        length: fullNameLength,
-        intervalMs: NAME_TYPING_INTERVAL_MS,
-        delayMs: NAME_TYPING_START_DELAY_MS,
-      },
-      { length: roleText.length, intervalMs: ROLE_TYPING_INTERVAL_MS },
-      {
-        length: engineeringToolkitTotalLength,
-        intervalMs: ENGINEERING_TOOLKIT_TYPING_INTERVAL_MS,
-      },
-      {
-        length: needMoreDetailsText.length,
-        intervalMs: NEED_MORE_DETAILS_TYPING_INTERVAL_MS,
-        delayMs: NEED_MORE_DETAILS_START_DELAY_MS,
-      },
-      {
-        length: cvDownloadText.length,
-        intervalMs: CV_DOWNLOAD_TYPING_INTERVAL_MS,
-      },
-    ],
-    [
-      hiText,
-      fullNameLength,
-      roleText,
-      engineeringToolkitTotalLength,
-      needMoreDetailsText,
-      cvDownloadText,
-    ],
+  const viewProjectsText = i18n.t(ETranslationKey.HeroViewProjects);
+  const {
+    engineeringToolkitBaseText,
+    visibleHiChars,
+    visibleName,
+    visibleSurname,
+    visibleRoleChars,
+    visibleEngineeringToolkitBaseChars,
+    isEngineeringToolkitColonVisible,
+    isLineVisible,
+    isHiTyping,
+    isNameTyping,
+    isTypingNameRow,
+    isRoleTyping,
+    isEngineeringToolkitTyping,
+    isNeedMoreDetailsTypingStarted,
+    isCtaVisible,
+    visibleNeedMoreDetailsChars,
+    showSecondaryContent,
+    isSecondaryContentReady,
+    skipTyping,
+  } = useHeroTyping(
+    {
+      hi: hiText,
+      name: nameText,
+      surname: surnameText,
+      role: roleText,
+      engineeringToolkit: engineeringToolkitText,
+      needMoreDetails: needMoreDetailsText,
+    },
+    isDesktopViewport,
+    isAnimationViewport,
   );
-  const typing = useTypingSequence(steps, isAnimationViewport);
-  const hi = typing.getStep(0);
-  const name = typing.getStep(1);
-  const role = typing.getStep(2);
-  const toolkit = typing.getStep(3);
-  const details = typing.getStep(4);
-  const cv = typing.getStep(5);
-  const visibleHiChars = hi.visibleChars;
-  const visibleNameChars = name.visibleChars;
-  const visibleRoleChars = role.visibleChars;
-  const visibleEngineeringToolkitChars = toolkit.visibleChars;
-  const visibleNeedMoreDetailsChars = details.visibleChars;
-  const visibleCvDownloadChars = cv.visibleChars;
-  const isCvDownloadTypingStarted = cv.isStarted;
-  const visibleName = nameText.slice(
-    0,
-    Math.min(visibleNameChars, nameText.length),
-  );
-  const visibleSurname = surnameText.slice(
-    0,
-    Math.max(visibleNameChars - nameText.length, 0),
-  );
-  const visibleEngineeringToolkitBaseChars = Math.min(
-    visibleEngineeringToolkitChars,
-    engineeringToolkitBaseText.length,
-  );
-  const isEngineeringToolkitColonVisible =
-    visibleEngineeringToolkitChars > engineeringToolkitBaseText.length;
-  const isLineVisible = hi.isFinished;
-  const isHiTyping = hi.isStarted && !hi.isFinished;
-  const isNameTyping = name.isStarted && !name.isFinished;
-  const isTypingNameRow = visibleNameChars < nameText.length;
-  const isRoleTyping = role.isStarted && !role.isFinished;
-  const isEngineeringToolkitTyping = toolkit.isStarted && !toolkit.isFinished;
-  const isNeedMoreDetailsTypingStarted = details.isStarted;
-  const showSecondaryContent = !isDesktopViewport || toolkit.isFinished;
-  const isSecondaryContentReady = isDesktopViewport
-    ? toolkit.isStarted
-    : cv.isFinished;
 
   function renderTypingCursor(shouldRender: boolean, color?: string) {
     if (!shouldRender) {
@@ -160,6 +100,10 @@ export function Info(props: InfoProps) {
     onSecondaryContentVisibilityChange,
   ]);
 
+  function handleTypingSkip() {
+    skipTyping();
+  }
+
   const hiTypingCursor = renderTypingCursor(isHiTyping);
   const nameTypingCursor = renderTypingCursor(isNameTyping && isTypingNameRow);
   const surnameTypingCursor = renderTypingCursor(
@@ -176,10 +120,9 @@ export function Info(props: InfoProps) {
     isNeedMoreDetailsTypingStarted &&
       visibleNeedMoreDetailsChars < needMoreDetailsText.length,
   );
-  const cvDownloadTypingCursor = renderTypingCursor(
-    isCvDownloadTypingStarted && visibleCvDownloadChars < cvDownloadText.length,
-    "var(--color-accent)",
-  );
+  const ctaClassName = isCtaVisible
+    ? "compact-control shrink-0 whitespace-nowrap"
+    : "compact-control compact-control--pending shrink-0 whitespace-nowrap";
   let engineeringToolkitColon = null;
 
   if (isEngineeringToolkitColonVisible) {
@@ -197,30 +140,30 @@ export function Info(props: InfoProps) {
           onSkillLeave={onSkillLeave}
         />
 
-        <div className="hero-info__footer mt-6 flex shrink-0 flex-nowrap items-center justify-end gap-2 text-base leading-[1.4] whitespace-nowrap max-[1025px]:flex-wrap max-[1025px]:justify-start max-[1025px]:text-[clamp(0.875rem,3.8vw,1.125rem)] max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-1 min-[1025px]:max-[1366px]:text-sm">
-          <p className="shrink-0 text-white uppercase">
+        <div className="hero-info__footer mt-6 flex shrink-0 flex-nowrap items-center justify-end gap-2 text-base leading-[1.4] whitespace-nowrap max-[1025px]:flex-wrap max-[1025px]:justify-start max-[1025px]:text-[clamp(0.875rem,3.8vw,1.125rem)] max-[640px]:flex-col max-[640px]:items-start min-[1025px]:max-[1366px]:text-sm">
+          <p className="shrink-0 font-medium text-white">
             <TypingText text={needMoreDetailsText}>
               {needMoreDetailsText.slice(0, visibleNeedMoreDetailsChars)}
               {needMoreDetailsTypingCursor}
             </TypingText>
           </p>
           <a
-            className="inline-flex shrink-0 cursor-pointer items-center py-1 text-white uppercase transition-colors duration-200 ease-out hover:text-[color:var(--color-accent)] focus-visible:text-[color:var(--color-accent)]"
+            className={ctaClassName}
             href={CV_PATH}
             target="_blank"
             rel="noreferrer"
-            aria-hidden={!isCvDownloadTypingStarted}
-            tabIndex={
-              isCvDownloadTypingStarted ? ENABLED_TAB_INDEX : DISABLED_TAB_INDEX
-            }
+            aria-hidden={!isCtaVisible}
+            tabIndex={isCtaVisible ? ENABLED_TAB_INDEX : DISABLED_TAB_INDEX}
           >
-            <span className="relative inline-block">
-              <span className="invisible">{cvDownloadText}</span>
-              <span className="absolute left-0 top-0 whitespace-nowrap">
-                {cvDownloadText.slice(0, visibleCvDownloadChars)}
-                {cvDownloadTypingCursor}
-              </span>
-            </span>
+            {cvDownloadText}
+          </a>
+          <a
+            className={ctaClassName}
+            href={toSectionHash(ESection.Projects)}
+            aria-hidden={!isCtaVisible}
+            tabIndex={isCtaVisible ? ENABLED_TAB_INDEX : DISABLED_TAB_INDEX}
+          >
+            {viewProjectsText}
           </a>
         </div>
       </div>
@@ -228,7 +171,11 @@ export function Info(props: InfoProps) {
   }
 
   return (
-    <div className="hero-info flex min-h-0 min-w-0 flex-col px-10 pt-11 pb-7 max-[1025px]:p-0 min-[1025px]:max-[1174px]:px-4">
+    <div
+      className="hero-info flex min-h-0 min-w-0 flex-col px-10 pt-11 pb-7 max-[1025px]:p-0 min-[1025px]:max-[1174px]:px-4"
+      onPointerDownCapture={handleTypingSkip}
+      onFocusCapture={handleTypingSkip}
+    >
       <div className="mb-4 shrink-0">
         <SectionHeading
           animateLine
@@ -243,7 +190,7 @@ export function Info(props: InfoProps) {
       </div>
 
       <div className="-mt-[2.8125rem] flex shrink-0 items-start gap-6 min-[1367px]:-mt-[3.125rem] max-[1025px]:mt-2 max-[640px]:gap-4">
-        <h1 className="text-6xl font-bold uppercase leading-none text-white max-[1366px]:text-5xl min-[640px]:max-[1025px]:flex min-[640px]:max-[1025px]:items-end min-[640px]:max-[1025px]:gap-3">
+        <h1 className="text-6xl font-bold uppercase leading-none tracking-[-0.02em] text-white max-[1366px]:text-5xl min-[640px]:max-[1025px]:flex min-[640px]:max-[1025px]:items-end min-[640px]:max-[1025px]:gap-3">
           <span className="block">
             <TypingText text={nameText}>
               {visibleName}
@@ -259,14 +206,14 @@ export function Info(props: InfoProps) {
         </h1>
       </div>
 
-      <p className="mt-6 shrink-0 text-[1.25rem] uppercase text-[color:var(--color-accent)] min-[1025px]:max-[1366px]:text-sm max-[1025px]:text-[1.125rem]">
+      <p className="mt-6 shrink-0 text-[1.25rem] font-medium uppercase text-[color:var(--color-accent)] min-[1025px]:max-[1366px]:text-sm max-[1025px]:text-[1.125rem]">
         <TypingText text={roleText}>
           {roleText.slice(0, visibleRoleChars)}
           {roleTypingCursor}
         </TypingText>
       </p>
 
-      <p className="hero-info__toolkit-heading mt-4 shrink-0 whitespace-nowrap text-[1rem] uppercase text-white min-[1025px]:max-[1366px]:text-[0.875rem] max-[1025px]:text-[0.9375rem]">
+      <p className="hero-info__toolkit-heading mt-4 shrink-0 whitespace-nowrap text-[1rem] font-medium uppercase text-white min-[1025px]:max-[1366px]:text-[0.875rem] max-[1025px]:text-[0.9375rem]">
         <TypingText text={`${engineeringToolkitBaseText}:`}>
           {engineeringToolkitBaseText.slice(
             DEFAULT_CHAR_COUNT,

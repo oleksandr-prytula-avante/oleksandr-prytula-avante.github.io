@@ -31,6 +31,11 @@ for (const viewport of VIEWPORTS) {
       });
     });
     await expect(page.locator("body")).not.toHaveCSS("overflow-x", "scroll");
+    // Wait for the staggered tag reveal to finish so the baseline captures
+    // the completed hero instead of a timing-dependent mid-animation state.
+    await expect(page.locator(".tag-reveal-pending")).toHaveCount(0, {
+      timeout: 20_000,
+    });
     await expect(page).toHaveScreenshot(
       `${testInfo.project.name}-${viewport.name}.png`,
       { fullPage: viewport.width < 1025, animations: "disabled" },
@@ -185,7 +190,10 @@ test("short desktop hero remains single-line and collision-free", async ({
   await page.goto("/?lang=en#about");
 
   const toolkitHeading = page.locator(".hero-info__toolkit-heading");
-  await expect(toolkitHeading).toHaveText("MY CORE ENGINEERING TOOLKIT:");
+  // TypingText renders a hidden reserve copy, so match the completed
+  // substring and assert the uppercase presentation via CSS instead.
+  await expect(toolkitHeading).toContainText("My Core Engineering Toolkit:");
+  await expect(toolkitHeading).toHaveCSS("text-transform", "uppercase");
   await expect(toolkitHeading).toHaveCSS("white-space", "nowrap");
 
   const layout = await page.evaluate(() => {
@@ -195,21 +203,22 @@ test("short desktop hero remains single-line and collision-free", async ({
     const firstTag = document.querySelector<HTMLElement>(".skill-tag");
     if (!heading || !firstTag) throw new Error("Hero toolkit is incomplete");
 
-    const headingRange = document.createRange();
-    headingRange.selectNodeContents(heading);
-    const lineTops = Array.from(headingRange.getClientRects(), (rect) =>
-      Math.round(rect.top),
-    );
     const headingBounds = heading.getBoundingClientRect();
     const tagBounds = firstTag.getBoundingClientRect();
+    const fontSizePx = Number.parseFloat(
+      window.getComputedStyle(heading).fontSize,
+    );
 
     return {
-      lineCount: new Set(lineTops).size,
+      // The heading contains both the hidden typing reserve and the visible
+      // copy, so assert single-line layout from the element height instead
+      // of counting range rects (which double-counts reserve + visible).
+      isSingleLine: headingBounds.height <= fontSizePx * 1.5,
       gap: tagBounds.top - headingBounds.bottom,
     };
   });
 
-  expect(layout.lineCount).toBe(1);
+  expect(layout.isSingleLine).toBe(true);
   expect(layout.gap).toBeGreaterThanOrEqual(0);
 });
 

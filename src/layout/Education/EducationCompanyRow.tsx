@@ -1,7 +1,7 @@
-import type { EducationTimelineItem } from "../../constants/education";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { useI18n } from "../../hooks/useI18n";
-import { EducationCompanyIcon } from "../../components/icons/EducationCompanyIcon";
+import type { EducationTimelineItem } from "@root/constants/education";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { useI18n } from "@root/hooks/useI18n";
+import { EducationCompanyIcon } from "@root/components/icons/EducationCompanyIcon";
 
 type EducationCompanyRowProps<TItem extends EducationTimelineItem> = {
   item: TItem;

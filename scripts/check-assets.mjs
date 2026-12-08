@@ -6,6 +6,17 @@ const paths = [...source.matchAll(/"(\/assets\/[^"?]+)"/g)].map(
 );
 const missing = paths.filter((path) => !existsSync(`public${path}`));
 
+// Full-size project screenshots are served from AVIF twins of the WebP
+// masters (see getProjectPreviewPath in src/constants/assets.ts).
+for (const path of paths) {
+  if (path.endsWith(".webp") && path.includes("/omnora-authoring/")) {
+    const twin = path.replace(/\.webp$/, ".avif");
+    if (!existsSync(`public${twin}`)) {
+      missing.push(`${twin} (AVIF twin of ${path})`);
+    }
+  }
+}
+
 if (missing.length > 0) {
   console.error(`Missing public assets:\n${missing.join("\n")}`);
   process.exitCode = 1;

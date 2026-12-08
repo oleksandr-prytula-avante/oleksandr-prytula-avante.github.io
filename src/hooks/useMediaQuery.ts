@@ -15,28 +15,22 @@ function getMediaQuery(query: string) {
 
 export function useMediaQuery(query: string, initialValue = true) {
   const subscribe = useCallback(
-    function (onChange: () => void) {
+    (onChange: () => void) => {
       const mediaQuery = getMediaQuery(query);
       mediaQuery.addEventListener("change", onChange);
 
-      return function () {
+      return () => {
         mediaQuery.removeEventListener("change", onChange);
       };
     },
     [query],
   );
-  const getSnapshot = useCallback(
-    function () {
-      return getMediaQuery(query).matches;
-    },
-    [query],
-  );
-  const getServerSnapshot = useCallback(
-    function () {
-      return initialValue;
-    },
-    [initialValue],
-  );
+  const getSnapshot = useCallback(() => {
+    return getMediaQuery(query).matches;
+  }, [query]);
+  const getServerSnapshot = useCallback(() => {
+    return initialValue;
+  }, [initialValue]);
 
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

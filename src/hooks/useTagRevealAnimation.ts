@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   TAG_REVEAL_STAGGER_MS,
   TAG_SCROLL_BOTTOM_INSET_PX,
-} from "../constants/animations";
+} from "@root/constants/animations";
 
 const TAG_SELECTOR = "[data-tag-label]";
 

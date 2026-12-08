@@ -1,6 +1,6 @@
 import { COMPANY_LOGO_PATHS, PROJECT_SCREENSHOT_PATHS } from "./assets";
-import type { TimelineDataItem } from "../components/Timeline/types";
-import { ETranslationKey } from "../i18n/types";
+import type { TimelineDataItem } from "@root/components/types/timeline";
+import { ETranslationKey } from "@root/i18n/types";
 import { OMNORA_TECHNOLOGY_TAGS } from "./experience";
 
 type ProjectScreenshot = {
@@ -8,6 +8,7 @@ type ProjectScreenshot = {
   captionKey: ETranslationKey;
   width: number;
   height: number;
+  featured?: boolean;
 };
 
 export type ProjectTimelineItem = TimelineDataItem & {
@@ -30,26 +31,28 @@ export const PROJECT_TIMELINE_ITEMS: ProjectTimelineItem[] = [
       {
         src: PROJECT_SCREENSHOT_PATHS.login,
         captionKey: ETranslationKey.ProjectsOmnoraLogin,
-        width: 3448,
-        height: 1822,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.authoringHome,
         captionKey: ETranslationKey.ProjectsOmnoraAuthoringHome,
         width: 3456,
         height: 1820,
+        featured: true,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.videoHub,
         captionKey: ETranslationKey.ProjectsOmnoraVideoHub,
         width: 3456,
         height: 1820,
+        featured: true,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.interviews,
         captionKey: ETranslationKey.ProjectsOmnoraInterviews,
-        width: 3454,
-        height: 1818,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.recycleBin,
@@ -61,103 +64,105 @@ export const PROJECT_TIMELINE_ITEMS: ProjectTimelineItem[] = [
         src: PROJECT_SCREENSHOT_PATHS.mediaLibrary,
         captionKey: ETranslationKey.ProjectsOmnoraMediaLibrary,
         width: 3456,
-        height: 1816,
+        height: 1820,
+        featured: true,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.screenRecorder,
         captionKey: ETranslationKey.ProjectsOmnoraScreenRecorder,
         width: 3456,
-        height: 1814,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.videoRecorderBackground,
         captionKey: ETranslationKey.ProjectsOmnoraVideoRecorderBackground,
-        width: 3446,
+        width: 3456,
         height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.slidesAvatarUpload,
         captionKey: ETranslationKey.ProjectsOmnoraSlidesAvatarUpload,
         width: 3456,
-        height: 1822,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.videoRecorderSettings,
         captionKey: ETranslationKey.ProjectsOmnoraVideoRecorderSettings,
-        width: 3454,
-        height: 1814,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.interviewWelcome,
         captionKey: ETranslationKey.ProjectsOmnoraInterviewWelcome,
         width: 3456,
-        height: 1830,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.accountSettings,
         captionKey: ETranslationKey.ProjectsOmnoraAccountSettings,
-        width: 3450,
-        height: 1812,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.notifications,
         captionKey: ETranslationKey.ProjectsOmnoraNotifications,
         width: 3456,
-        height: 1816,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.brandKit,
         captionKey: ETranslationKey.ProjectsOmnoraBrandKit,
-        width: 3454,
-        height: 1814,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.videoEditor,
         captionKey: ETranslationKey.ProjectsOmnoraVideoEditor,
-        width: 3440,
-        height: 1794,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.avatarSelection,
         captionKey: ETranslationKey.ProjectsOmnoraAvatarSelection,
         width: 3456,
-        height: 1818,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.sceneLayouts,
         captionKey: ETranslationKey.ProjectsOmnoraSceneLayouts,
         width: 3456,
-        height: 1802,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.aiQuiz,
         captionKey: ETranslationKey.ProjectsOmnoraAiQuiz,
-        width: 3454,
-        height: 1812,
+        width: 3456,
+        height: 1820,
+        featured: true,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.quiz,
         captionKey: ETranslationKey.ProjectsOmnoraQuiz,
         width: 3456,
-        height: 1814,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.slideEditing,
         captionKey: ETranslationKey.ProjectsOmnoraSlideEditing,
         width: 3456,
-        height: 1788,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.videoPlayer,
         captionKey: ETranslationKey.ProjectsOmnoraVideoPlayer,
-        width: 3452,
-        height: 1822,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.playerControls,
         captionKey: ETranslationKey.ProjectsOmnoraPlayerControls,
-        width: 3452,
-        height: 1812,
+        width: 3456,
+        height: 1820,
       },
       {
         src: PROJECT_SCREENSHOT_PATHS.lmsSettings,
@@ -168,8 +173,8 @@ export const PROJECT_TIMELINE_ITEMS: ProjectTimelineItem[] = [
       {
         src: PROJECT_SCREENSHOT_PATHS.securityProfiles,
         captionKey: ETranslationKey.ProjectsOmnoraSecurityProfiles,
-        width: 3452,
-        height: 1816,
+        width: 3456,
+        height: 1820,
       },
     ],
   },

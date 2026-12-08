@@ -1,7 +1,20 @@
-import { LINK_ICON_BY_ID } from "../constants/linkIcons";
-import { LINKS } from "../constants/links";
+import type { ComponentType } from "react";
+
+import { LINKS } from "@root/constants/links";
+import { ELink } from "@root/enums/links";
+import { GithubIcon } from "@root/components/icons/GithubIcon";
+import { GmailIcon } from "@root/components/icons/GmailIcon";
+import { LeetCodeIcon } from "@root/components/icons/LeetCodeIcon";
+import { LinkedInIcon } from "@root/components/icons/LinkedInIcon";
 import { Tooltip } from "./Tooltip";
-import { useI18n } from "../hooks/useI18n";
+import { useI18n } from "@root/hooks/useI18n";
+
+const LINK_ICON_BY_ID: Record<ELink, ComponentType<{ isLarge?: boolean }>> = {
+  [ELink.Gmail]: GmailIcon,
+  [ELink.Github]: GithubIcon,
+  [ELink.LinkedIn]: LinkedInIcon,
+  [ELink.LeetCode]: LeetCodeIcon,
+};
 
 type LinksProps = {
   size?: "default" | "large";
@@ -14,7 +27,7 @@ export function Links({ size = "default", isVisible = true }: LinksProps) {
 
   const containerClassName = isLarge
     ? "flex w-full shrink-0 items-center justify-center gap-6 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-    : `absolute bottom-6 flex flex-col gap-4 transition-all duration-500 ease-out ${
+    : `absolute bottom-7 flex flex-col gap-4 transition-all duration-500 ease-out ${
         isVisible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0"
@@ -22,7 +35,7 @@ export function Links({ size = "default", isVisible = true }: LinksProps) {
 
   return (
     <div className={containerClassName}>
-      {LINKS.map(function ({ id, href, labelKey }) {
+      {LINKS.map(({ id, href, labelKey }) => {
         const text = i18n.t(labelKey);
         const IconComponent = LINK_ICON_BY_ID[id];
 

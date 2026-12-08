@@ -2,13 +2,42 @@
 
 **Status:** living source of truth for implementation work
 
-**Last verified against the repository:** 2026-11-28
+**Last verified against the repository:** 2026-12-08
 
 **Repository root:** `/Users/oleksandrprytula/Documents/resume`
 
 This document exists so a coding bot can understand the product before editing it. It describes the current product, the intended UX, the implementation boundaries, and the acceptance criteria that every change must preserve.
 
 When this document conflicts with a direct, newer user request, the newer user request wins. When the request is ambiguous, preserve the invariants in this document and inspect the existing implementation before making assumptions.
+
+## Contents
+
+Agents: read the sections your task touches (see the routing table in
+`docs/agents/AI_INSTRUCTIONS.md`); read this document end to end before
+scenery, header, breakpoint, or acceptance-criteria work.
+
+- [1. Product definition](#1-product-definition)
+- [2. Technical baseline](#2-technical-baseline)
+- [3. Repository architecture](#3-repository-architecture)
+- [4. Design system and visual invariants](#4-design-system-and-visual-invariants)
+- [5. Page layout and responsive contract](#5-page-layout-and-responsive-contract)
+- [6. Navigation and URL behavior](#6-navigation-and-url-behavior)
+- [7. Hero and Info specification](#7-hero-and-info-specification)
+- [8. Skill tags specification](#8-skill-tags-specification)
+- [9. About/Profile specification](#9-aboutprofile-specification)
+- [10. Timeline specification](#10-timeline-specification)
+- [11. Projects and screenshot gallery](#11-projects-and-screenshot-gallery)
+- [12. Scenery and decorative motion](#12-scenery-and-decorative-motion)
+- [13. Internationalization](#13-internationalization)
+- [14. Accessibility contract](#14-accessibility-contract)
+- [15. Acceptance criteria](#15-acceptance-criteria)
+- [16. Manual QA matrix](#16-manual-qa-matrix)
+- [17. Change protocol for future bots](#17-change-protocol-for-future-bots)
+- [18. Known implementation risks](#18-known-implementation-risks)
+- [19. Useful file map for targeted changes](#19-useful-file-map-for-targeted-changes)
+- [20. Definition of done](#20-definition-of-done)
+- [21. Responsive scenery and header contract](#21-responsive-scenery-and-header-contract)
+- [22. Decision log](#22-decision-log)
 
 ## 1. Product definition
 
@@ -42,7 +71,7 @@ The primary audience is a recruiter, hiring manager, technical client, or engine
 
 - This is not a CMS.
 - There is no authentication, backend, database, or user-generated content.
-- Do not introduce a separate `summary.ts` data source unless the user explicitly asks for one. The profile summary is currently composed in `src/layout/About.tsx` from translation keys.
+- Do not introduce a separate `summary.ts` data source unless the user explicitly asks for one. The profile summary is currently composed in `src/layout/About/About.tsx` from translation keys.
 - Do not add a large UI framework or animation library for ordinary interactions.
 - Do not restore a visible LinkedIn label/icon inside the About/Profile header; social links belong in the links row.
 
@@ -50,12 +79,16 @@ The primary audience is a recruiter, hiring manager, technical client, or engine
 
 ### Stack
 
-- React 19.
-- TypeScript with strict project compilation through `tsc -b`.
-- Vite 7.
-- Tailwind CSS 4 through `@tailwindcss/vite`.
+- React, TypeScript (strict, `tsc -b`), Vite with `@vitejs/plugin-react`,
+  Tailwind CSS through `@tailwindcss/vite`, ESLint (flat config). Exact
+  versions are owned by `package.json` — do not restate them here.
+- TypeScript 7 is blocked until `typescript-eslint` supports it (§22).
 - Component-specific CSS files for complex layout and animation behavior.
-- `@fontsource/ubuntu` for the Ubuntu font family.
+- Self-hosted Ubuntu woff2 files under `public/assets/fonts/` (latin and
+  cyrillic subsets at weights 400, 500, and 700), loaded through
+  `@font-face` in `src/main.css`.
+- SVGO (`svgo.config.mjs`, `npm run optimize:svg`) for lossless optimization
+  of the authored illustration SVGs.
 - React DOM client entry and SSR/prerender entry.
 - Playwright visual/accessibility coverage for Chromium, Firefox, and WebKit.
 - Lighthouse CI, asset-reference checks, and production asset budgets.
@@ -78,6 +111,7 @@ npm run test:e2e:update
 npm run check:assets
 npm run check:budgets
 npm run check:lighthouse
+npm run optimize:svg
 ```
 
 `npm run dev` starts Vite. If the default local port is occupied, Vite may select the next available port.
@@ -104,8 +138,8 @@ Do not use absolute source paths for new assets unless the path is intentionally
 
 ### Entry points
 
-- `src/main.tsx` — browser/client entry.
-- `src/entry-client.tsx` — client hydration/bootstrap entry used by the build setup.
+- `src/entry-client.tsx` — browser/client entry, loaded directly by
+  `index.html` (hydrates the prerendered markup when present).
 - `src/entry-server.tsx` — server rendering entry.
 - `src/App.tsx` — creates the locale context and renders `Main`.
 - `src/layout/Main/Main.tsx` — page shell, hero/sidebar/section layout, scenery, and cross-section state.
@@ -113,8 +147,9 @@ Do not use absolute source paths for new assets unless the path is intentionally
 ### Layout modules
 
 - `src/layout/Main/` — page shell and responsive scenery.
-- `src/layout/Info.tsx` — typed hero text, toolkit tags, Need more details link, and CV link.
-- `src/layout/About.tsx` — Profile summary and expandable full story.
+- `src/layout/Info.tsx` — typed hero text, the full common toolkit tag
+  wall, and the CV/projects CTA row.
+- `src/layout/About/` — Profile summary and expandable full story (`About.tsx`, `About.css`).
 - `src/layout/Experience/` — work timeline and row components.
 - `src/layout/Projects/` — project timeline, gallery, and screenshot preview integration.
 - `src/layout/Education/` — education timeline and row components.
@@ -122,13 +157,13 @@ Do not use absolute source paths for new assets unless the path is intentionally
 ### Reusable components
 
 - `src/components/Header.tsx` — desktop header and mobile menu.
-- `src/components/HeaderNavigation.tsx` — navigation items for both desktop and mobile layouts.
-- `src/components/SectionCarousel.tsx` — desktop section switching and mobile stacked sections.
+- `src/components/HeaderNavigation/` — navigation items for both desktop and mobile layouts.
+- `src/components/SectionCarousel/` — desktop section switching and mobile stacked sections.
 - `src/components/Timeline/` — generic timeline engine, item, row, period, and types.
 - `src/components/Tags/` — skill tag wall and individual tag.
-- `src/components/ScreenshotPreview.tsx` — native `<dialog>` screenshot viewer.
-- `src/components/ResponsiveImage.tsx` is intentionally not used for scenery:
-  the night sky and mountain mist retain their original SVG source artwork.
+- `src/components/ScreenshotPreview/` — native `<dialog>` screenshot viewer.
+- There is deliberately no responsive-image component for scenery: the
+  night sky and mountain mist retain their original SVG source artwork.
 - `src/components/Links.tsx` — external contact/profile links.
 - `src/components/TypingText.tsx`, `TypingCursor.tsx` — stable-width typing presentation.
 - `src/components/illustrations/` — SVG-backed scenery and portfolio mark components.
@@ -148,7 +183,8 @@ Do not use absolute source paths for new assets unless the path is intentionally
 - `src/constants/animations.ts` — timing values only; component-specific class strings do not belong here.
 - `src/i18n/translations.ts` — all localized copy.
 - `src/enums/` — stable identifiers for sections, locales, links, timeline phases, education, and experience.
-- `src/utils/` — pure reusable helpers such as locale, text, time, section, typing, palette, and reveal logic.
+- `src/utils/` — pure reusable helpers such as locale, text, time, section, typing, and reveal logic. Palette tokens are declarative CSS in
+  `src/main.css` (`@theme`); there is no runtime style injection.
 
 ### File organization rules
 
@@ -176,8 +212,10 @@ Do not use absolute source paths for new assets unless the path is intentionally
 
 ### Typography
 
-- The application font is Ubuntu, loaded from `@fontsource/ubuntu`.
-- Available weights currently include 400 and 700.
+- The application font is Ubuntu, self-hosted from `public/assets/fonts/`.
+- Available weights are 400, 500, and 700. Weight 500 is used for the hero
+  role, toolkit heading, and CTA buttons; 700 remains the
+  display weight for headings.
 - Do not introduce a second display font without an explicit design decision.
 - Keep typography responsive through existing CSS variables and `clamp()` rules.
 - Hero labels and navigation may use uppercase styling; profile values and prose must remain readable and normally capitalized.
@@ -259,7 +297,7 @@ Below 1025px:
   a second UFO at the bottom.
 - The About code-style summary is hidden on mobile/tablet.
 - The About full story is visible without a More/Less toggle on mobile/tablet.
-- Timeline cards are in normal flow, with circular logos and optional mobile expansion controls.
+- Timeline cards are in normal flow, with circular logos and no expansion controls (the More toggle is desktop-only, hidden below 1025px).
 - Tags are not trapped in a fixed-height scroll container on mobile; they remain reachable in page flow.
 - Below 640px, the CV link sits below the prompt. From 640px, they share a line when space allows.
 
@@ -334,16 +372,36 @@ Required behavior:
 2. The hero line and name must remain aligned while characters appear.
 3. The orange role text remains distinguishable from white labels.
 4. Secondary content becomes available only after the configured hero state is ready.
-5. On desktop, the toolkit/tags can become visible while the final CV link is still typing.
+5. On desktop, the toolkit/tags become visible while the prompt is still
+   waiting/typing; the CTA buttons stay in their pending state until the
+   prompt finishes (see CTA contract).
 6. On smaller screens, navigation and lower content must not be made inaccessible while typing.
 7. Reduced-motion users must not be forced through decorative animation.
+8. The first pointer or focus interaction inside the hero skips the rest of
+   the typing sequence (`useTypingSequence.skip`); the full text appears
+   immediately with no layout jump.
 
 ### CTA contract
 
-- “Need more details?” is text-like CTA content, not a generic unrelated link.
-- It must share the same visual language as the More button/timeline controls where the user requests that style.
+- “Need more details?” is a medium-weight prompt line above the CTA row, in
+  normal capitalization (not uppercase).
+- The CTA row is a single line: the prompt, then the CV download and
+  “View projects” (`#projects`) compact controls immediately to its right
+  (`compact-control` in `src/main.css`, matching the About/Profile and
+  timeline More buttons' metrics: 30px min-height — 36px below 1025px —
+  4×9px padding, 7px radius, caption size, white text by default, orange
+  border/text on hover/focus/expanded).
+  The row is right-aligned on desktop and left-aligned below 1025px; below
+  640px it stacks (prompt first, controls under it).
+- Location is not shown in the hero. The `AboutLocation` translation
+  (“Ukraine · Remote”) appears as the `location` field of the Profile
+  summary in §9.
 - The CV link opens `CV_PATH` in a new tab with `target="_blank"` and `rel="noreferrer"`.
-- The CV link is not keyboard-focusable until its typing step has started.
+- Both CTA buttons stay in a pending reveal state (transparent, shifted
+  4px, `pointer-events: none`, `aria-hidden`, not focusable) until the
+  prompt typing finishes, then fade/slide in together over 300ms. The CV
+  label is static text — it is not typed character-by-character inside
+  the button. Reduced-motion users see the final state instantly.
 - Do not allow the CTA row to be clipped by an internal scrollbar or viewport edge.
 
 ## 8. Skill tags specification
@@ -358,7 +416,18 @@ Required behavior:
 
 `COMMON_SKILL_TAGS` is derived from that catalog. Do not manually duplicate the common list in the component.
 
-The current common list covers JavaScript, TypeScript, React, Next.js, Angular, RxJS, HTML, CSS, Tailwind CSS, Python, FastAPI, Django, Flask, Node.js, Express.js, Nest.js, GraphQL, REST APIs, gRPC, Microservices, JQuery, Go, Gin, Redis, Apache Kafka, RabbitMQ, Jest, Playwright, Docker, Docker Compose, AWS, ECS, Lambda, Kubernetes, SQL, MySQL, SQLite, PostgreSQL, MongoDB, CI / CD, Git, Figma, Cursor, Codex, Microsoft Copilot, Claude Code, Bash, WebRTC, WebSockets, Webpack, Vite, Konva, MobX, Redux-Saga, Material UI, NPM, Canvas, Swagger, S3, Bootstrap, Redux, Heroku, Nginx, Firebase, and any further entries marked `common` in the source catalog.
+The current common list covers JavaScript, TypeScript, React, Next.js,
+Angular, RxJS, HTML, CSS, Tailwind CSS, Python, FastAPI, Django, Flask,
+Node.js, Express.js, Nest.js, GraphQL, REST APIs, gRPC, Microservices,
+JQuery, Go, Gin, Redis, Apache Kafka, RabbitMQ, Jest, Playwright, Docker,
+Docker Compose, AWS, ECS, Lambda, Kubernetes, SQL, MySQL, SQLite,
+PostgreSQL, MongoDB, CI / CD, Git, Figma, Cursor, Codex, Microsoft Copilot,
+Claude Code, Bash, WebRTC, WebSockets, Webpack, Vite, Konva, MobX,
+Redux-Saga, Material UI, NPM, Canvas, Swagger, S3, Bootstrap, Redux,
+Heroku, Nginx, Firebase, and any further entries marked `common` in the
+source catalog. All of them render directly in the hero toolkit wall —
+there is no “All skills” disclosure. Timeline technology ordering
+prioritizes this same set.
 
 ### Visual behavior
 
@@ -389,24 +458,7 @@ The implementation uses `IntersectionObserver` when available. It must degrade g
 
 ### Desktop summary panel
 
-The desktop panel is labeled `#Profile` and uses a code/editor-inspired presentation. It is not meant to be executable code. The current summary object is composed in `About.tsx` and contains these semantic fields:
-
-```ts
-const SUMMARY = {
-  name: "Oleksandr (Alex) Prytula",
-  role: "Full-Stack Software Engineer",
-  experience: "10+ years in software engineering",
-  domains:
-    "E-learning, e-commerce, marketplaces, trading, insurance & healthcare, etc",
-  background: "Product development, startups, outsourcing & outstaffing",
-  teams: "3–20 engineers · International & distributed",
-  expertise: "Frontend, Backend, APIs, Microservices & System Architecture",
-  ownership: "Architecture, implementation, testing & delivery",
-  collaboration: "Cross-functional teams · Product, design, QA & DevOps",
-  education: "Master’s Degree in Software Engineering",
-  communication: "English · Advanced professional proficiency",
-};
-```
+The desktop panel is labeled `#Profile` and uses a code/editor-inspired presentation. It is not meant to be executable code. The current summary object is composed in `src/layout/About/About.tsx` (values from translations — do not copy literals into this document, they drift) and contains these semantic fields, in order: `name`, `role`, `location`, `experience`, `domains`, `background`, `teams`, `expertise`, `ownership`, `collaboration`, `education`, `communication`.
 
 The displayed property names are capitalized visually. The values remain normal readable text. Keep the profile name aligned with the `#Profile` header when adjusting spacing.
 
@@ -469,7 +521,8 @@ Each item has:
 - optional dates;
 - optional details component.
 
-The generic engine owns reveal state, focus state, mobile expansion state, rail geometry, scrolling, and interaction locking.
+The generic engine (`Timeline` plus `useTimelineFocus`) owns reveal state,
+focus state, rail geometry, scrolling, and interaction locking.
 
 ### Visual rules
 
@@ -496,7 +549,9 @@ The generic engine owns reveal state, focus state, mobile expansion state, rail 
 ### Mobile timeline interaction
 
 - Items remain in normal document flow.
-- Multiple items may be expanded independently through mobile toggles where enabled.
+- Items render their summary rows only; highlights, technology tags, and
+  project details are desktop-expanded content (the dormant mobile-toggle
+  path was removed in the 2026-12-08 pass).
 - Desktop focus/dimming behavior must not be forced onto mobile.
 - Timeline content must be readable without an internal horizontal scroll.
 - Logo circles remain proportional and must not be clipped by the left edge.
@@ -510,7 +565,7 @@ Current companies, newest first:
 3. Code & Care — Oct 2017 to Mar 2019.
 4. LANARS — Oct 2016 to Sep 2017.
 
-The exact localized company names, job titles, locations, descriptions, highlights, and tags are translation/data concerns and live in `src/constants/experience.ts` plus `src/i18n/translations.ts`.
+The exact localized company names, job titles, locations, descriptions, highlights, and tags are translation/data concerns and live in `src/constants/experience.ts` plus `src/i18n/translations.ts` (composed from `src/i18n/locales/`).
 
 ### Education data
 
@@ -526,10 +581,21 @@ The current project timeline contains the Omnora Authoring project.
 
 ### Gallery
 
+- The gallery opens with a localized role line (the project’s job title from
+  the Experience translations) followed by a featured group: screenshots
+  flagged `featured: true` in `src/constants/projects.ts` (currently four)
+  in two columns under a localized “Featured screenshots” heading.
+- A pill toggle with `aria-expanded`/`aria-controls` and the total
+  screenshot count reveals the remaining screenshots in the three-column
+  grid. Preview indices always refer to the full screenshot list.
 - Gallery is a compact tile grid.
-- The gallery is available in the desktop layout (1025px and above) and uses three columns.
+- The gallery is available in the desktop layout (1025px and above); the
+  remaining-screenshot grid uses three columns.
 - Tiles use 16:9 presentation even though source screenshots have slightly different native dimensions.
 - Images are lazy-loaded and decoded asynchronously.
+- The full-screen preview serves AVIF twins of the WebP masters
+  (`getProjectPreviewPath` in `src/constants/assets.ts`, generated at
+  CRF 30; `npm run check:assets` verifies every twin exists).
 - Captions are not permanently overlaid on the tile; the accessible label and full preview provide the caption.
 - Hover/focus gently scales the image without changing layout.
 - The gallery keeps a small right inset on desktop to avoid a timeline scrollbar collision.
@@ -655,7 +721,8 @@ Do not use color alone to communicate the only state change when a semantic attr
 
 ### AC-003 — Typography and theme
 
-- Ubuntu is used everywhere in the application UI.
+- Ubuntu is used everywhere in the application UI (weights 400/500/700,
+  self-hosted; no runtime palette injection — tokens live in `src/main.css`).
 - Default text is white/neutral; accent states are orange.
 - Summary keys are capitalized visually, while values retain normal capitalization.
 - No accidental global uppercase transformation affects prose.
@@ -711,7 +778,7 @@ Do not use color alone to communicate the only state change when a semantic attr
 
 ### AC-009 — Projects/gallery
 
-- Screenshot gallery is available from 1025px and uses three columns. Below 1025px, the project card shows its summary and hides the screenshot count and gallery expansion control.
+- Screenshot gallery is available from 1025px: featured screenshots in two columns, remaining screenshots in three columns behind an `aria-expanded` toggle. Below 1025px, the project card shows its summary and hides the screenshot count and gallery expansion control.
 - Tile layout remains 16:9 and does not overflow the timeline details panel.
 - Preview opens in a modal dialog, supports navigation/zoom/close, and exposes accessible labels.
 - Lazy-loaded thumbnails do not block the initial page.
@@ -752,7 +819,7 @@ Do not use color alone to communicate the only state change when a semantic attr
 - Email, GitHub, LinkedIn, and LeetCode links are present wherever the links row is rendered and use the canonical URLs from `src/constants/links.ts`.
 - External profile links open in a new tab and include `rel="noreferrer"`.
 - The email control uses a valid `mailto:` target.
-- The CV control points to `CV_PATH`, opens the tracked PDF in a new tab, and is not keyboard-focusable before its typing step begins.
+- The CV control points to `CV_PATH`, opens the tracked PDF in a new tab, and stays hidden (transparent, aria-hidden, not keyboard-focusable) until the prompt typing finishes and the CTA reveal runs (see §7).
 - Icon-only links have localized accessible names and visible keyboard focus states.
 
 ### AC-014 — Resume content and ordering
@@ -807,27 +874,27 @@ Do not use color alone to communicate the only state change when a semantic attr
 
 “Partial” means automation protects part of the criterion but the remaining behavior still requires a focused test or manual review. Visual snapshots are supporting evidence, not a substitute for behavioral assertions.
 
-| AC     | Current automated evidence                                                                             | Remaining verification                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| AC-001 | `npm run build:pages`, `npm run lint`, `npm run format:check`, `npm test`, `git diff --check`          | None when all commands run in CI-equivalent conditions                                      |
-| AC-002 | Seven-viewport Playwright snapshots and horizontal-overflow assertions                                 | Manual resize across 1024/1025 and real-device safe-area review                             |
-| AC-003 | Cross-browser snapshots                                                                                | Manual typography, contrast, and state-color review                                         |
-| AC-004 | `keyboard navigation, locale, and dialogs work`; snapshots                                             | Deep-link reload, focus trap, disabled-nav, and resize-state tests                          |
-| AC-005 | `short desktop hero remains single-line and collision-free`; typing unit tests; snapshots              | CTA/CV reachability in all locales at 280/320px and reduced-motion typing assertions        |
-| AC-006 | Cross-browser snapshots                                                                                | Dedicated summary/toggle/reveal/scroll and mobile story-visibility tests                    |
-| AC-007 | Cross-browser snapshots                                                                                | Dedicated tag derivation, hover/focus, row reveal/scroll, and reduced-motion tests          |
-| AC-008 | Cross-browser snapshots                                                                                | Dedicated timeline ordering, focus phases, mobile expansion, rail, and scrollbar assertions |
-| AC-009 | Cross-browser snapshots                                                                                | Dedicated gallery breakpoint and full screenshot-preview interaction suite                  |
-| AC-010 | Mobile header parity and mountain-footer geometry tests; snapshots                                     | 1025px/1440px scenery landmark review, 200% zoom, and randomized UFO departure review       |
-| AC-011 | `locale metadata and high zoom remain usable`; snapshots                                               | Complete-key/fallback audit and long-copy checks in all four locales                        |
-| AC-012 | TypeScript build, ESLint, asset checks, and unit tests                                                 | Periodic static reachability and dependency-direction audit                                 |
-| AC-013 | `canonical external links and CV expose safe link attributes`; asset validation                        | Pre-typing CV focusability test                                                             |
-| AC-014 | Content-integrity unit tests for ordering, skill catalog references, and screenshot metadata           | Manual CV consistency review                                                                |
-| AC-015 | `print layout exposes every section without decorative UI`; `npm run build:pages`; deployment workflow | Locale-by-locale prerender metadata assertions and post-deploy smoke check                  |
-| AC-016 | `npm run check:assets`, `npm run check:budgets`, `npm run check:lighthouse`                            | Manual lazy-load/network review after asset-loading changes                                 |
-| AC-017 | Mobile focus containment/return and screenshot wrap/zoom/close tests; Axe scan                         | Safe-area, mouse pan, touch swipe, and backdrop-origin tests                                |
-| AC-018 | Stored/explicit locale persistence and metadata test; existing high-zoom locale test                   | Browser detection, invalid-locale, translation fallback, and complete metadata tests        |
-| AC-019 | Playwright projects for Chromium, Firefox, and WebKit; seven snapshot sizes                            | Explicit 1025px and 844×390 visual cases plus reviewed 200% browser-zoom run                |
+| AC     | Current automated evidence                                                                                                                                                         | Remaining verification                                                                |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| AC-001 | `npm run build:pages`, `npm run lint`, `npm run format:check`, `npm test`, `git diff --check`                                                                                      | None when all commands run in CI-equivalent conditions                                |
+| AC-002 | Seven-viewport Playwright snapshots and horizontal-overflow assertions                                                                                                             | Manual resize across 1024/1025 and real-device safe-area review                       |
+| AC-003 | Cross-browser snapshots                                                                                                                                                            | Manual typography, contrast, and state-color review                                   |
+| AC-004 | `keyboard navigation, locale, and dialogs work`; snapshots                                                                                                                         | Deep-link reload, focus trap, disabled-nav, and resize-state tests                    |
+| AC-005 | `short desktop hero...`; typing unit tests; `AC-005 hero CTA buttons fit 280px and 320px widths in all locales`; `AC-005 reduced-motion hero...`; snapshots                        | None when all commands run                                                            |
+| AC-006 | Cross-browser snapshots; `AC-006 desktop profile keys are capitalized and toggle reveals the story`; `AC-006 mobile profile hides the code summary...`                             | Panel scroll-position assertion after expand                                          |
+| AC-007 | Cross-browser snapshots; unit `AC-007 common hero tags are derived...`; `AC-007 hero tag uses accent text and border on focus`                                                     | Row reveal/scroll and reduced-motion tag assertions                                   |
+| AC-008 | Cross-browser snapshots; `AC-008 timeline renders newest-first...`; `AC-008 mobile timeline hides expansion toggles`                                                               | Internal focus-phase, rail geometry, and scrollbar assertions                         |
+| AC-009 | Cross-browser snapshots; `AC-009 project gallery is desktop-only with featured screenshots first`; screenshot preview suite                                                        | None when all commands run                                                            |
+| AC-010 | Mobile header parity and mountain-footer geometry tests; snapshots                                                                                                                 | 1025px/1440px scenery landmark review, 200% zoom, and randomized UFO departure review |
+| AC-011 | `locale metadata and high zoom remain usable`; snapshots                                                                                                                           | Complete-key/fallback audit and long-copy checks in all four locales                  |
+| AC-012 | TypeScript build, ESLint, asset checks, and unit tests                                                                                                                             | Periodic static reachability and dependency-direction audit                           |
+| AC-013 | `canonical external links and CV expose safe link attributes`; asset validation                                                                                                    | Pre-typing CV focusability test                                                       |
+| AC-014 | Content-integrity unit tests for ordering, skill catalog references, and screenshot metadata                                                                                       | Manual CV consistency review                                                          |
+| AC-015 | `print layout exposes every section without decorative UI`; `npm run build:pages`; deployment workflow                                                                             | Locale-by-locale prerender metadata assertions and post-deploy smoke check            |
+| AC-016 | `npm run check:assets`, `npm run check:budgets`, `npm run check:lighthouse`                                                                                                        | Manual lazy-load/network review after asset-loading changes                           |
+| AC-017 | Mobile focus containment/return, screenshot wrap/zoom/close, `AC-017 mobile menu pads bottom...`, `AC-017 screenshot touch swipe, pan, and backdrop-origin guard behave`; Axe scan | Real-device safe-area value (headless env() is 0; 40px floor asserted)                |
+| AC-018 | Stored/explicit locale persistence and metadata test; high-zoom locale test; `AC-018 invalid locale falls back...`                                                                 | Translation fallback chain and complete-metadata assertions                           |
+| AC-019 | Playwright projects for Chromium, Firefox, and WebKit; seven snapshot sizes                                                                                                        | Explicit 1025px and 844×390 visual cases plus reviewed 200% browser-zoom run          |
 
 ## 16. Manual QA matrix
 
@@ -874,20 +941,20 @@ For visual changes, verify a load without a hash and a direct load or reload wit
 
 ## 19. Useful file map for targeted changes
 
-| Task                       | Primary files                                                                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero copy/typing           | `src/layout/Info.tsx`, `src/constants/animations.ts`, `src/constants/hero.ts`, `src/i18n/translations.ts`                              |
-| Profile summary/story      | `src/layout/About.tsx`, `src/layout/About.css`, `src/constants/about.ts`, `src/i18n/translations.ts`                                   |
-| Section order/hash         | `src/constants/sections.ts`, `src/utils/sections.ts`, `src/hooks/useActiveSectionHash.ts`                                              |
-| Navigation colors/menu     | `src/components/Header.tsx`, `src/components/HeaderNavigation.tsx`, `src/components/SectionNavigation.css`, `src/layout/Main/Main.css` |
-| Skill catalog/tag behavior | `src/constants/skillTags.ts`, `src/components/Tags/Tags.tsx`, `src/components/Tags/Tags.css`, `src/components/Tags/Tag.tsx`            |
-| Experience                 | `src/constants/experience.ts`, `src/layout/Experience/`, `src/components/Timeline/`                                                    |
-| Projects/gallery           | `src/constants/projects.ts`, `src/layout/Projects/`, `src/components/ScreenshotPreview.*`                                              |
-| Education                  | `src/constants/education.ts`, `src/layout/Education/`, `src/components/Timeline/`                                                      |
-| Scenery/UFO                | `src/components/illustrations/`, `src/layout/Main/Main.css`, `src/constants/assets.ts`                                                 |
-| Locale/content             | `src/enums/i18n.ts`, `src/i18n/types.ts`, `src/i18n/useLocale.ts`, `src/i18n/translations.ts`                                          |
-| Asset paths/CV             | `src/constants/assets.ts`, `src/constants/paths.ts`, `public/assets/`, `index.html`                                                    |
-| Quality gates              | `tests/`, `playwright.config.ts`, `lighthouserc.cjs`, `scripts/check-assets.mjs`, `scripts/check-budgets.mjs`                          |
+| Task                       | Primary files                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero copy/typing           | `src/layout/Info.tsx`, `src/constants/animations.ts`, `src/constants/hero.ts`, `src/i18n/translations.ts`                                                               |
+| Profile summary/story      | `src/layout/About/About.tsx`, `src/layout/About/About.css`, `src/constants/about.ts`, `src/i18n/translations.ts`                                                        |
+| Section order/hash         | `src/constants/sections.ts`, `src/utils/sections.ts`, `src/hooks/useActiveSectionHash.ts`                                                                               |
+| Navigation colors/menu     | `src/components/Header.tsx`, `src/components/HeaderNavigation/HeaderNavigation.tsx`, `src/components/HeaderNavigation/HeaderNavigation.css`, `src/layout/Main/Main.css` |
+| Skill catalog/tag behavior | `src/constants/skillTags.ts`, `src/components/Tags/Tags.tsx`, `src/components/Tags/Tags.css`, `src/components/Tags/Tag.tsx`                                             |
+| Experience                 | `src/constants/experience.ts`, `src/layout/Experience/`, `src/components/Timeline/`                                                                                     |
+| Projects/gallery           | `src/constants/projects.ts`, `src/layout/Projects/`, `src/components/ScreenshotPreview.*`                                                                               |
+| Education                  | `src/constants/education.ts`, `src/layout/Education/`, `src/components/Timeline/`                                                                                       |
+| Scenery/UFO                | `src/components/illustrations/`, `src/layout/Main/Main.css`, `src/constants/assets.ts`                                                                                  |
+| Locale/content             | `src/enums/i18n.ts`, `src/i18n/types.ts`, `src/i18n/useLocale.ts`, `src/i18n/translations.ts`                                                                           |
+| Asset paths/CV             | `src/constants/assets.ts`, `src/constants/paths.ts`, `public/assets/`, `index.html`                                                                                     |
+| Quality gates              | `tests/`, `playwright.config.ts`, `lighthouserc.cjs`, `scripts/check-assets.mjs`, `scripts/check-budgets.mjs`                                                           |
 
 ## 20. Definition of done
 
@@ -1045,7 +1112,7 @@ In addition to the visual tests, run `npm run lint`, `npm test`,
 `npm run check:assets`, `npm run check:budgets`, and `npm run build:pages`.
 For performance-sensitive scenery changes run `npm run check:lighthouse`.
 
-Note: This portfolio site includes large artistic SVG illustrations (night-sky.svg and mountain-mist.svg) which are intentionally large for visual impact. These cause higher Lighthouse scores, particularly in Largest Contentful Paint (LCP), but are acceptable for this type of portfolio website.
+Note: This portfolio site includes large artistic SVG illustrations (night-sky.svg and mountain-mist.svg) which are intentionally large for visual impact. These cause higher Lighthouse scores, particularly in Largest Contentful Paint (LCP), but are acceptable for this type of portfolio website. The illustrations are SVGO-optimized via `npm run optimize:svg` (multipass, metadata preserved; roughly 1.1 MB / 1.5 MB / 0.4 MB raw for night-sky, mountain-mist, and portfolio-mark), and the per-file illustration budget in `scripts/check-budgets.mjs` is 1.7 MB.
 
 ### 21.7 Prohibited regressions
 
@@ -1058,3 +1125,48 @@ Note: This portfolio site includes large artistic SVG illustrations (night-sky.s
   pattern.
 - Do not change a visual baseline merely because a broken layout produced a
   new screenshot.
+
+## 22. Decision log
+
+Append dated entries when a decision intentionally changes behavior agents
+might otherwise "restore". Newest first.
+
+- **2026-12-09 — Completion pass.** All 24 project screenshots recaptured
+  from stage.omnora.com (WebP masters at 3456×1820, dimensions updated in
+  `src/constants/projects.ts`; thumbs and AVIF twins regenerated).
+  AC-traceability tests added for AC-002/004/005/006/007/008/009/013/017/
+  018 (see §15 table). Fixed the mobile-menu safe-area bottom padding
+  class (spaces inside `calc()` made the Tailwind arbitrary value invalid;
+  now underscores, 40px floor verified). GitHub Actions bumped to latest
+  verified majors (checkout v7, setup-node v7, configure-pages v6,
+  deploy-pages v5, upload-pages-artifact v5). Night-sky DOM measured
+  (1,108 elements — no artwork change warranted, §21 unchanged). Hero
+  role restored to uppercase display (§4/§7).
+- **2026-12-08 — CTA reveal animation fix.** Removed per-character typing
+  inside the CV button and the mismatched reveal (empty CV outline next to
+  a fully-visible “View projects” button). Both CTA buttons now share one
+  pending→visible fade/slide tied to prompt completion (§7).
+- **2026-12-08 — Hero tags, location, and CTA controls (user correction).**
+  The “All skills” disclosure and the 18-tag hero curation were reverted:
+  the full `common` tag wall renders directly again (§8). The hero location
+  pill was removed and `location` became a Profile summary field (§7/§9).
+  Hero CTA buttons and the gallery toggle now use the shared
+  `compact-control` style matching the About/Profile and
+  timeline More buttons instead of pills/gradient borders, laid out in
+  the prompt row to the right of “Need more details?” (§4/§7).
+- **2026-12-08 — Modernization pass.** (Hero tag curation, CTA pills, and
+  location pill superseded by the correction entry above.) Palette tokens moved to
+  declarative CSS (`@theme`), runtime style injection removed (§4); Ubuntu
+  500 added and `@fontsource/ubuntu` removed in favor of self-hosted fonts
+  (§2/§4); SVGO multipass optimization of illustration SVGs and the
+  per-file illustration budget tightened to 1.7 MB (§21.5, AC-016); Vite 8
+  and ESLint 10 adopted, TypeScript 7 deferred until `typescript-eslint`
+  supports it (§2); Node 24 unified in CI; `@root` alias (`@root/*` →
+  `src/*`) adopted for cross-directory imports (see
+  `docs/architecture/PROJECT_STRUCTURE.md`); dead code removed
+  (`src/utils/dom.ts`, `SOCIAL_IMAGE_URL`, five unused i18n keys, the
+  `src/main.tsx` shim).
+- **2026-12-08 — Style pass.** Anonymous `function` expressions and inline
+  JSX handler functions were replaced with arrow callbacks and named
+  handlers, and nested ternaries were rewritten as `if/else` statements.
+  Behavior, visuals, and snapshots are unchanged.

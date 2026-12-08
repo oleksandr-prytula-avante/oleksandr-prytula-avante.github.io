@@ -1,5 +1,5 @@
-import { ETranslationKey } from "../i18n/types";
-import { ESection, toSectionHash } from "../utils/sections";
+import { ETranslationKey } from "@root/i18n/types";
+import { ESection, toSectionHash } from "@root/utils/sections";
 
 export const NOT_FOUND_INDEX = -1;
 export const FIRST_SLIDE_INDEX = 0;

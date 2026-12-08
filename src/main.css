@@ -22,6 +22,24 @@
   font-family: "Ubuntu";
   font-style: normal;
   font-display: swap;
+  font-weight: 500;
+  src: url("/assets/fonts/ubuntu-latin-500.woff2") format("woff2");
+  unicode-range: U+0000-03FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF;
+}
+
+@font-face {
+  font-family: "Ubuntu";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/assets/fonts/ubuntu-cyrillic-500.woff2") format("woff2");
+  unicode-range: U+0400-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F;
+}
+
+@font-face {
+  font-family: "Ubuntu";
+  font-style: normal;
+  font-display: swap;
   font-weight: 700;
   src: url("/assets/fonts/ubuntu-latin-700.woff2") format("woff2");
   unicode-range: U+0000-03FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF;
@@ -38,6 +56,9 @@
 
 @theme {
   --font-sans: "Ubuntu", sans-serif;
+  --color-bg: #272727;
+  --color-accent: #ff652e;
+  --color-accent-rgb: 255 101 46;
 }
 
 :root {
@@ -69,10 +90,6 @@
 
 .accent-line {
   background-image: var(--line-gradient-horizontal);
-}
-
-.accent-line--vertical {
-  background-image: var(--line-gradient-vertical);
 }
 
 .control-label {
@@ -131,10 +148,6 @@
   --gradient-border-opacity: 1;
 }
 
-.gradient-border--thick {
-  --gradient-border-width: 2px;
-}
-
 .gradient-border:is(
     :hover,
     :focus-visible,
@@ -162,6 +175,47 @@
 
 .gradient-pointer--left {
   clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+/* Compact control matching the About/Profile and timeline More toggles:
+   small rounded rectangle, thin translucent border, accent hover. */
+.compact-control {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 7px;
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+  color: white;
+  cursor: pointer;
+  transition:
+    color 200ms ease-out,
+    border-color 200ms ease-out,
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+/* Hidden-until-revealed state for the hero CTA buttons: they fade/slide
+   in together once the prompt typing finishes, with no layout shift
+   because the controls keep their final size while pending. */
+.compact-control--pending {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+.compact-control:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (max-width: 1024px) {
+  .compact-control {
+    min-height: 36px;
+  }
 }
 
 .subtle-border {
@@ -213,26 +267,16 @@
   border-color: var(--color-accent);
 }
 
-.skill-tag.control-label:focus-visible,
-.skill-highlight:focus-visible {
+.skill-tag.control-label:focus-visible {
   outline: 1px solid var(--color-accent);
   outline-offset: 3px;
-}
-
-.skill-highlight {
-  color: inherit;
-  transition: color 200ms ease-out;
-}
-
-.skill-highlight:is(:hover, :focus-visible, [data-active="true"]) {
-  color: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .control-label,
   .subtle-border,
-  .skill-tag.control-label,
-  .skill-highlight {
+  .compact-control,
+  .skill-tag.control-label {
     transition: none;
   }
 

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   TIMELINE_REVEAL_DURATION_MS,
   TIMELINE_REVEAL_STAGGER_MS,
-} from "../constants/animations";
-import { TIMELINE_VISIBILITY_OPACITY_THRESHOLD } from "../constants/timeline";
+} from "@root/constants/animations";
+import { TIMELINE_VISIBILITY_OPACITY_THRESHOLD } from "@root/constants/timeline";
 
 export function useTimelineReveal(
   listRef: RefObject<HTMLUListElement | null>,

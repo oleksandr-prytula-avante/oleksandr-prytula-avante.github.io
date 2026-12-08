@@ -1,8 +1,8 @@
-import type { EducationTimelineItem } from "../../constants/education";
-import { PipeSeparatedText } from "../../components/PipeSeparatedText";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { useI18n } from "../../hooks/useI18n";
-import { EducationDegreeIcon } from "../../components/icons/EducationDegreeIcon";
+import type { EducationTimelineItem } from "@root/constants/education";
+import { PipeSeparatedText } from "@root/components/PipeSeparatedText";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { useI18n } from "@root/hooks/useI18n";
+import { EducationDegreeIcon } from "@root/components/icons/EducationDegreeIcon";
 
 type EducationDegreeRowProps<TItem extends EducationTimelineItem> = {
   item: TItem;

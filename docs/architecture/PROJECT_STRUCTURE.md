@@ -50,7 +50,6 @@ src/
 ├── App.tsx                   # Context composition and application root
 ├── entry-client.tsx          # Browser entry
 ├── entry-server.tsx          # SSR entry
-├── main.tsx                  # Vite bootstrap compatibility entry
 └── main.css                  # Global tokens, resets, and print rules
 ```
 
@@ -106,7 +105,14 @@ entry points → App → layout → components
 ```
 
 Imports should follow this direction. A lower layer must not import a higher
-layer to avoid cycles and hidden ownership.
+layer to avoid cycles and hidden ownership. Cross-directory imports use the
+`@root` alias (`@root/*` maps to `src/*`, configured in `vite.config.ts` and
+`tsconfig.app.json`); same-directory imports stay relative (`./`).
+
+One documented exception: `src/constants/assets.ts` imports the authored
+SVG asset paths from `src/components/illustrations/assets/`, because an
+authored SVG belongs beside its illustration wrapper (see the
+specification §21.5) and `assets.ts` is the canonical asset-path registry.
 
 ## Agent discovery and documentation
 

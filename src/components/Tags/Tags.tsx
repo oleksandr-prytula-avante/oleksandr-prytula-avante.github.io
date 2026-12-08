@@ -1,14 +1,14 @@
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useTagRevealAnimation } from "../../hooks/useTagRevealAnimation";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { useTagRevealAnimation } from "@root/hooks/useTagRevealAnimation";
 
 import {
   COMMON_SKILL_TAGS,
   SKILL_HREF_BY_LABEL,
-} from "../../constants/skillTags";
-import { MIN_ANIMATED_VIEWPORT_MEDIA_QUERY } from "../../constants/mediaQueries";
-import { TAG_REVEAL_DURATION_MS } from "../../constants/animations";
+} from "@root/constants/skillTags";
+import { MIN_ANIMATED_VIEWPORT_MEDIA_QUERY } from "@root/constants/mediaQueries";
+import { TAG_REVEAL_DURATION_MS } from "@root/constants/animations";
 import { Tag } from "./Tag";
-import type { SkillInteractionProps } from "../types/skills";
+import type { SkillInteractionProps } from "@root/components/types/skills";
 
 import "./Tags.css";
 
@@ -29,15 +29,15 @@ export function Tags(props: TagsProps) {
 
   return (
     <ul ref={tagsListRef} className="skill-tags">
-      {COMMON_SKILL_TAGS.map(function (label) {
+      {COMMON_SKILL_TAGS.map((label) => {
         const isActive = hoveredSkill === label;
         const href = SKILL_HREF_BY_LABEL[label];
         const shouldAnimate = isTagAnimationEnabled && revealedTags.has(label);
-        const revealClassName = !isTagAnimationEnabled
-          ? undefined
-          : shouldAnimate
-            ? "tag-reveal"
-            : "tag-reveal-pending";
+        let revealClassName: string | undefined;
+
+        if (isTagAnimationEnabled) {
+          revealClassName = shouldAnimate ? "tag-reveal" : "tag-reveal-pending";
+        }
 
         return (
           <li

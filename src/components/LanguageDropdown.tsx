@@ -5,10 +5,10 @@ import {
   type PointerEvent,
 } from "react";
 
-import { useI18n } from "../hooks/useI18n";
-import { useDropdownMenu } from "../hooks/useDropdownMenu";
+import { useI18n } from "@root/hooks/useI18n";
+import { useDropdownMenu } from "@root/hooks/useDropdownMenu";
 
-import { ELocale, ETranslationKey, LOCALE_LABEL_KEYS } from "../i18n/types";
+import { ELocale, ETranslationKey, LOCALE_LABEL_KEYS } from "@root/i18n/types";
 
 type LanguageDropdownProps = {
   isDisabled?: boolean;
@@ -70,8 +70,7 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
     }
 
     const nextLocale = event.currentTarget.dataset.locale as
-      | ELocale
-      | undefined;
+      ELocale | undefined;
 
     if (!nextLocale) {
       return;
@@ -80,14 +79,11 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
     handleSelectLocale(nextLocale);
   }
 
-  useEffect(
-    function () {
-      if (isDisabled) {
-        close();
-      }
-    },
-    [close, isDisabled],
-  );
+  useEffect(() => {
+    if (isDisabled) {
+      close();
+    }
+  }, [close, isDisabled]);
 
   let languageDropdown = null;
 
@@ -101,7 +97,7 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
         <span className="gradient-pointer pointer-events-none absolute left-1/2 top-0 h-[9px] w-[15px] -translate-x-1/2" />
 
         <div className="gradient-border gradient-border--strong relative mt-[8px] overflow-hidden rounded-md border bg-[color:var(--color-bg)]">
-          {i18n.languageOptions.map(function (nextLocale) {
+          {i18n.languageOptions.map((nextLocale) => {
             const isActive = nextLocale === i18n.locale;
 
             return (
@@ -127,6 +123,17 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
     );
   }
 
+  let triggerClassName =
+    "subtle-border subtle-border--quiet relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-white/2 text-[0.875rem] text-white outline-none transition-colors duration-200 ease-out hover:bg-white/8 focus-visible:bg-white/8";
+
+  if (isDisabled) {
+    triggerClassName =
+      "subtle-border subtle-border--quiet control-label relative flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-full border bg-white/5 text-[0.875rem] text-white/50 outline-none";
+  } else if (isOpen) {
+    triggerClassName =
+      "subtle-border subtle-border--quiet relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-white/8 text-[0.875rem] text-white outline-none transition-colors duration-200 ease-out";
+  }
+
   return (
     <div
       className="relative border-b-[1.33px] border-transparent py-3"
@@ -137,13 +144,7 @@ export function LanguageDropdown(props: LanguageDropdownProps) {
     >
       <button
         type="button"
-        className={
-          isDisabled
-            ? "subtle-border subtle-border--quiet control-label relative flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-full border bg-white/5 text-[0.875rem] text-white/50 outline-none"
-            : isOpen
-              ? "subtle-border subtle-border--quiet relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-white/8 text-[0.875rem] text-white outline-none transition-colors duration-200 ease-out"
-              : "subtle-border subtle-border--quiet relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-white/2 text-[0.875rem] text-white outline-none transition-colors duration-200 ease-out hover:bg-white/8 focus-visible:bg-white/8"
-        }
+        className={triggerClassName}
         onClick={handleLanguageMenuToggle}
         aria-haspopup="listbox"
         aria-expanded={isDisabled ? false : isOpen}

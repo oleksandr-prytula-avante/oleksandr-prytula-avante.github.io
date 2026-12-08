@@ -1,6 +1,6 @@
-import { ETranslationKey } from "../i18n/types";
+import { ETranslationKey } from "@root/i18n/types";
 
-export type AboutStoryBlock = {
+type AboutStoryBlock = {
   titleKey: ETranslationKey;
   bodyKey: ETranslationKey;
 };

@@ -1,22 +1,19 @@
-/* eslint-disable react-hooks/set-state-in-effect -- DOM measurement and animation phase synchronization require effect updates. */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { EFocusPhase } from "../../enums/timeline";
-import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "../../constants/mediaQueries";
-import { useActiveSectionHash } from "../../hooks/useActiveSectionHash";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useTimelineReveal } from "../../hooks/useTimelineReveal";
-import { ESection, toSectionHash } from "../../utils/sections";
-import {
-  TIMELINE_REVEAL_STAGGER_MS,
-  TIMELINE_FOCUS_TRANSITION_MS,
-} from "../../constants/animations";
-import {
-  TIMELINE_EMPTY_STATE_VALUE,
-  TIMELINE_FIRST_ITEM_INDEX,
-} from "../../constants/timeline";
+import { EFocusPhase } from "@root/enums/timeline";
+import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "@root/constants/mediaQueries";
+import { useActiveSectionHash } from "@root/hooks/useActiveSectionHash";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { useTimelineFocus } from "@root/hooks/useTimelineFocus";
+import { useTimelineReveal } from "@root/hooks/useTimelineReveal";
+import { ESection, toSectionHash } from "@root/utils/sections";
+import { TIMELINE_REVEAL_STAGGER_MS } from "@root/constants/animations";
+import { TIMELINE_EMPTY_STATE_VALUE } from "@root/constants/timeline";
 import { TimelineItem } from "./TimelineItem";
-import type { TimelineContentProps, TimelineDataItem } from "./types";
+import type {
+  TimelineContentProps,
+  TimelineDataItem,
+} from "@root/components/types/timeline";
 
 import "./Timeline.css";
 
@@ -47,21 +44,9 @@ export function Timeline<TItem extends TimelineDataItem>(
     SecondRowComponent,
     ThirdRowComponent,
     DetailsComponent,
-    showToggle = true,
-    showMobileToggle = false,
   } = props;
-  const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
-  const [mobileExpandedItemIds, setMobileExpandedItemIds] = useState<string[]>(
-    [],
-  );
-  const [focusPhase, setFocusPhase] = useState<EFocusPhase>(EFocusPhase.Idle);
-  const [isFocusExitActive, setIsFocusExitActive] = useState(false);
   const [lineHeight, setLineHeight] = useState(TIMELINE_EMPTY_STATE_VALUE);
   const isDesktopViewport = useMediaQuery(DESKTOP_MIN_WIDTH_MEDIA_QUERY, false);
-  const [focusShiftById, setFocusShiftById] = useState<Record<
-    string,
-    number
-  > | null>(null);
   const articleRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const { activeHash } = useActiveSectionHash(toSectionHash(ESection.About));
@@ -71,56 +56,6 @@ export function Timeline<TItem extends TimelineDataItem>(
     shouldReveal: shouldRevealItems,
     isComplete: isInitialRevealComplete,
   } = useTimelineReveal(listRef, isTimelineActive, items.length);
-  const hasFocusedItem = focusedItemId !== null;
-
-  function resetFocusState() {
-    setFocusedItemId(null);
-    setFocusPhase(EFocusPhase.Idle);
-    setIsFocusExitActive(false);
-  }
-
-  function measureFocusShiftFromLayout() {
-    const listElement = listRef.current;
-
-    if (!listElement) {
-      setFocusShiftById(null);
-
-      return;
-    }
-
-    const itemElements = Array.from(
-      listElement.querySelectorAll<HTMLElement>("[data-timeline-item-id]"),
-    );
-
-    if (itemElements.length === TIMELINE_EMPTY_STATE_VALUE) {
-      setFocusShiftById(null);
-      return;
-    }
-
-    const firstTop =
-      itemElements[TIMELINE_FIRST_ITEM_INDEX].getBoundingClientRect().top;
-    const firstItemId =
-      itemElements[TIMELINE_FIRST_ITEM_INDEX].dataset.timelineItemId;
-    const nextShiftById: Record<string, number> = {};
-
-    itemElements.forEach(function (itemElement) {
-      const itemId = itemElement.dataset.timelineItemId;
-
-      if (!itemId) {
-        return;
-      }
-
-      const itemTop = itemElement.getBoundingClientRect().top;
-
-      nextShiftById[itemId] = Math.round(itemTop - firstTop);
-    });
-
-    if (firstItemId) {
-      nextShiftById[firstItemId] = TIMELINE_EMPTY_STATE_VALUE;
-    }
-
-    setFocusShiftById(nextShiftById);
-  }
 
   function measureLineGeometry() {
     setLineHeight(
@@ -131,159 +66,59 @@ export function Timeline<TItem extends TimelineDataItem>(
     );
   }
 
-  useEffect(
-    function () {
-      if (!isTimelineActive) {
-        resetFocusState();
+  const {
+    focusedItemId,
+    focusPhase,
+    isFocusExitActive,
+    hasFocusedItem,
+    focusShiftById,
+    toggleFocusedItem,
+  } = useTimelineFocus({
+    listRef,
+    articleRef,
+    isDesktopViewport,
+    isTimelineActive,
+    shouldRevealItems,
+    itemCount: items.length,
+    onViewportResizeMeasure: measureLineGeometry,
+  });
 
-        return;
-      }
+  useEffect(() => {
+    const listElement = listRef.current;
 
-      if (!isDesktopViewport && !showMobileToggle) {
-        resetFocusState();
-      }
-    },
-    [isTimelineActive, isDesktopViewport, showMobileToggle],
-  );
+    if (!listElement) {
+      setLineHeight(TIMELINE_EMPTY_STATE_VALUE);
 
-  useEffect(
-    function () {
-      if (!focusedItemId || focusPhase !== EFocusPhase.Preparing) {
-        return;
-      }
+      return;
+    }
 
-      measureFocusShiftFromLayout();
+    const observedList = listElement;
 
-      let secondRafId = TIMELINE_EMPTY_STATE_VALUE;
+    measureLineGeometry();
 
-      const firstRafId = window.requestAnimationFrame(function () {
-        measureFocusShiftFromLayout();
-        secondRafId = window.requestAnimationFrame(function () {
-          setFocusPhase(EFocusPhase.Entering);
-        });
-      });
+    const rafId = window.requestAnimationFrame(measureLineGeometry);
+    const resizeObserver = new ResizeObserver(measureLineGeometry);
+    resizeObserver.observe(observedList);
 
-      return function () {
-        window.cancelAnimationFrame(firstRafId);
-        window.cancelAnimationFrame(secondRafId);
-      };
-    },
-    [focusedItemId, focusPhase],
-  );
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+    };
+  }, [focusedItemId, focusPhase, isDesktopViewport, shouldRevealItems]);
 
-  useEffect(
-    function () {
-      if (!focusedItemId || focusPhase !== EFocusPhase.Entering) {
-        return;
-      }
+  let focusListClass = "";
 
-      const timeoutId = window.setTimeout(function () {
-        setFocusPhase(EFocusPhase.Focused);
-      }, TIMELINE_FOCUS_TRANSITION_MS);
+  if (focusPhase === EFocusPhase.Entering) {
+    focusListClass = "timeline-list--focus-entering";
+  } else if (focusPhase === EFocusPhase.Focused) {
+    focusListClass = "timeline-list--focused";
+  } else if (focusPhase === EFocusPhase.Exiting) {
+    focusListClass = "timeline-list--focus-exiting";
 
-      return function () {
-        window.clearTimeout(timeoutId);
-      };
-    },
-    [focusedItemId, focusPhase],
-  );
-
-  useEffect(
-    function () {
-      if (!focusedItemId || focusPhase !== EFocusPhase.Exiting) {
-        return;
-      }
-
-      setIsFocusExitActive(false);
-
-      const rafId = window.requestAnimationFrame(function () {
-        setIsFocusExitActive(true);
-      });
-
-      const timeoutId = window.setTimeout(function () {
-        setFocusedItemId(null);
-        setFocusPhase(EFocusPhase.Idle);
-        setIsFocusExitActive(false);
-      }, TIMELINE_FOCUS_TRANSITION_MS);
-
-      return function () {
-        window.cancelAnimationFrame(rafId);
-        window.clearTimeout(timeoutId);
-      };
-    },
-    [focusedItemId, focusPhase],
-  );
-
-  useEffect(
-    function () {
-      const listElement = listRef.current;
-
-      if (!listElement) {
-        setFocusShiftById(null);
-        return;
-      }
-
-      measureFocusShiftFromLayout();
-      const rafId = window.requestAnimationFrame(measureFocusShiftFromLayout);
-
-      let previousViewportHeight = window.innerHeight;
-
-      function handleVerticalResize() {
-        const nextViewportHeight = window.innerHeight;
-
-        if (nextViewportHeight === previousViewportHeight) {
-          return;
-        }
-
-        previousViewportHeight = nextViewportHeight;
-        measureFocusShiftFromLayout();
-        measureLineGeometry();
-      }
-
-      window.addEventListener("resize", handleVerticalResize);
-
-      return function () {
-        window.cancelAnimationFrame(rafId);
-        window.removeEventListener("resize", handleVerticalResize);
-      };
-    },
-    [shouldRevealItems],
-  );
-
-  useEffect(
-    function () {
-      const listElement = listRef.current;
-
-      if (!listElement) {
-        setLineHeight(TIMELINE_EMPTY_STATE_VALUE);
-
-        return;
-      }
-
-      const observedList = listElement;
-
-      measureLineGeometry();
-
-      const rafId = window.requestAnimationFrame(measureLineGeometry);
-      const resizeObserver = new ResizeObserver(measureLineGeometry);
-      resizeObserver.observe(observedList);
-
-      return function () {
-        window.cancelAnimationFrame(rafId);
-        resizeObserver.disconnect();
-      };
-    },
-    [focusedItemId, focusPhase, isDesktopViewport, shouldRevealItems],
-  );
-
-  const focusListClass =
-    focusPhase === EFocusPhase.Entering
-      ? "timeline-list--focus-entering"
-      : focusPhase === EFocusPhase.Focused
-        ? "timeline-list--focused"
-        : focusPhase === EFocusPhase.Exiting
-          ? `timeline-list--focus-exiting ${isFocusExitActive ? "timeline-list--focus-exit-active" : ""}`
-          : "";
+    if (isFocusExitActive) {
+      focusListClass += " timeline-list--focus-exit-active";
+    }
+  }
 
   const isFocusedPhase = focusPhase === EFocusPhase.Focused;
   const isTargetFocusPhase =
@@ -301,40 +136,11 @@ export function Timeline<TItem extends TimelineDataItem>(
     isToggleLocked: boolean,
   ) {
     return function handleTimelineItemToggle() {
-      if (isToggleLocked) {
+      if (isToggleLocked || !isDesktopViewport) {
         return;
       }
 
-      if (!isDesktopViewport) {
-        setMobileExpandedItemIds((current) =>
-          current.includes(itemId)
-            ? current.filter((id) => id !== itemId)
-            : [...current, itemId],
-        );
-        return;
-      }
-
-      if (items.length === 1) {
-        if (isTargetItem) {
-          resetFocusState();
-        } else {
-          setFocusedItemId(itemId);
-          setFocusPhase(EFocusPhase.Focused);
-        }
-        return;
-      }
-
-      if (focusPhase === EFocusPhase.Idle) {
-        measureFocusShiftFromLayout();
-        articleRef.current?.scrollTo({ top: 0, behavior: "instant" });
-        setFocusedItemId(itemId);
-        setFocusPhase(EFocusPhase.Preparing);
-        return;
-      }
-
-      if (focusPhase === EFocusPhase.Focused && isTargetItem) {
-        setFocusPhase(EFocusPhase.Exiting);
-      }
+      toggleFocusedItem(itemId, isTargetItem);
     };
   }
 
@@ -343,7 +149,7 @@ export function Timeline<TItem extends TimelineDataItem>(
       return {
         isTargetItem: false,
         isFocused: false,
-        isExpanded: mobileExpandedItemIds.includes(itemId),
+        isExpanded: false,
         isDimmed: false,
         shouldHideRightContent: false,
         isToggleLocked: !isInitialRevealComplete,
@@ -384,8 +190,6 @@ export function Timeline<TItem extends TimelineDataItem>(
         SecondRowComponent={SecondRowComponent}
         ThirdRowComponent={ThirdRowComponent}
         DetailsComponent={DetailsComponent}
-        showToggle={showToggle}
-        showMobileToggle={showMobileToggle}
         onSkillEnter={onSkillEnter}
         onSkillLeave={onSkillLeave}
         shouldHideRightContent={itemState.shouldHideRightContent}

@@ -1,4 +1,4 @@
-import { SVG_ASSET_PATHS } from "../../constants/assets";
+import { SVG_ASSET_PATHS } from "@root/constants/assets";
 import { Ufo } from "./Ufo";
 
 export function HeaderScene() {

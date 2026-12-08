@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { splitPipeSeparatedText } from "../utils/text";
+import { splitPipeSeparatedText } from "@root/utils/text";
 import { InlineContent } from "./InlineContent";
 import { PipeSeparator } from "./PipeSeparator";
 
@@ -24,7 +24,7 @@ export function PipeSeparatedText(props: PipeSeparatedTextProps) {
 
   return (
     <InlineContent inline={inlineContent} stackOnMobile={stackOnMobile}>
-      {parts.map(function (part, index) {
+      {parts.map((part, index) => {
         const isLastPart = index === parts.length - 1;
         const shouldHideOnMobile = hideLastPartOnMobile && isLastPart;
         let separator = null;

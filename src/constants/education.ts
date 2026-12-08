@@ -1,12 +1,12 @@
 import { COMPANY_LOGO_PATHS } from "./assets";
-import { EEducation } from "../enums/education";
-import { ETranslationKey } from "../i18n/types";
+import { EEducation } from "@root/enums/education";
+import { ETranslationKey } from "@root/i18n/types";
 import type {
   DatedTimelineItem,
   TimelineTextKeys,
-} from "../components/Timeline/types";
+} from "@root/components/types/timeline";
 
-export { EEducation } from "../enums/education";
+export { EEducation } from "@root/enums/education";
 
 export type EducationTimelineItem = DatedTimelineItem & {
   id: EEducation;

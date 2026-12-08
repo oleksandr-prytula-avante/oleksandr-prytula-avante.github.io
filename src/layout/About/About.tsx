@@ -1,13 +1,13 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 
-import { SectionBanner } from "../../components/SectionBanner";
-import { TimelineExpandIcon } from "../../components/icons/TimelineExpandIcon";
-import { ABOUT_STORY_BLOCKS } from "../../constants/about";
-import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "../../constants/mediaQueries";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useI18n } from "../../hooks/useI18n";
-import { useAboutRevealScroll } from "../../hooks/useAboutRevealScroll";
-import { ETranslationKey } from "../../i18n/types";
+import { SectionBanner } from "@root/components/SectionBanner";
+import { TimelineExpandIcon } from "@root/components/icons/TimelineExpandIcon";
+import { ABOUT_STORY_BLOCKS } from "@root/constants/about";
+import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "@root/constants/mediaQueries";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { useI18n } from "@root/hooks/useI18n";
+import { useAboutRevealScroll } from "@root/hooks/useAboutRevealScroll";
+import { ETranslationKey } from "@root/i18n/types";
 
 import "./About.css";
 
@@ -35,6 +35,7 @@ export function About() {
   const summary = {
     name: "Oleksandr (Alex) Prytula",
     role: i18n.t(ETranslationKey.HeroRole),
+    location: i18n.t(ETranslationKey.AboutLocation),
     experience: i18n.t(ETranslationKey.AboutYearsExperience),
     domains: i18n.t(ETranslationKey.AboutDomains),
     background: i18n.t(ETranslationKey.AboutProjects),

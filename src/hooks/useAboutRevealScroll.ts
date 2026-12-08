@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-import { ABOUT_REVEAL_SCROLL_FALLBACK_MS } from "../constants/animations";
+import { ABOUT_REVEAL_SCROLL_FALLBACK_MS } from "@root/constants/animations";
 
 type AboutRevealScrollRefs = {
   panelRef: RefObject<HTMLElement | null>;

@@ -1,8 +1,8 @@
-import type { EducationTimelineItem } from "../../constants/education";
-import { InlineContent } from "../../components/InlineContent";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { TimelinePeriod } from "../../components/Timeline/TimelinePeriod";
-import { EducationStatusIcon } from "../../components/icons/EducationStatusIcon";
+import type { EducationTimelineItem } from "@root/constants/education";
+import { InlineContent } from "@root/components/InlineContent";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { TimelinePeriod } from "@root/components/Timeline/TimelinePeriod";
+import { EducationStatusIcon } from "@root/components/icons/EducationStatusIcon";
 
 type EducationStatusRowProps = {
   item: EducationTimelineItem;

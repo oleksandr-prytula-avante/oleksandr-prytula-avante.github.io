@@ -1,7 +1,6 @@
-import { ELocale } from "../enums/i18n";
+import { ELocale } from "@root/enums/i18n";
 
 export const SITE_URL = "https://opryavante.dev/";
-export const SOCIAL_IMAGE_URL = `${SITE_URL}assets/images/social-card.png`;
 
 export const SEO_BY_LOCALE: Record<
   ELocale,

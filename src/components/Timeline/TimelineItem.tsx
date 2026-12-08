@@ -1,19 +1,22 @@
 import { useId, type CSSProperties } from "react";
-import type { TimelineContentProps, TimelineDataItem } from "./types";
+import type {
+  TimelineContentProps,
+  TimelineDataItem,
+} from "@root/components/types/timeline";
 
-import { COMMON_SKILL_TAG_SET } from "../../constants/skillTags";
+import { COMMON_SKILL_TAG_SET } from "@root/constants/skillTags";
 import {
   ACTIVE_ITEM_Z_INDEX,
   INACTIVE_ITEM_Z_INDEX,
   SORT_EQUAL,
   SORT_LEFT_FIRST,
   SORT_RIGHT_FIRST,
-} from "../../constants/timeline";
-import { TextWithLinks } from "../TextWithLinks";
-import { Tag } from "../Tags/Tag";
-import { TimelineExpandIcon } from "../icons/TimelineExpandIcon";
-import { useI18n } from "../../hooks/useI18n";
-import { ETranslationKey } from "../../i18n/types";
+} from "@root/constants/timeline";
+import { TextWithLinks } from "@root/components/TextWithLinks";
+import { Tag } from "@root/components/Tags/Tag";
+import { TimelineExpandIcon } from "@root/components/icons/TimelineExpandIcon";
+import { useI18n } from "@root/hooks/useI18n";
+import { ETranslationKey } from "@root/i18n/types";
 
 type TimelineItemProps<TItem extends TimelineDataItem> =
   TimelineContentProps<TItem> & {
@@ -40,8 +43,6 @@ export function TimelineItem<TItem extends TimelineDataItem>(
     SecondRowComponent,
     ThirdRowComponent,
     DetailsComponent,
-    showToggle = true,
-    showMobileToggle = false,
     onSkillEnter,
     onSkillLeave,
     shouldHideRightContent,
@@ -58,16 +59,13 @@ export function TimelineItem<TItem extends TimelineDataItem>(
   } = props;
   const i18n = useI18n();
   const instanceId = useId();
-  const itemZIndex = hasActiveItem
-    ? isActiveItem
-      ? ACTIVE_ITEM_Z_INDEX
-      : INACTIVE_ITEM_Z_INDEX
-    : undefined;
-  const itemHeightClass = showToggle
-    ? isFocused
-      ? "h-full"
-      : "timeline-item--compact"
-    : "h-auto";
+  let itemZIndex: number | undefined;
+
+  if (hasActiveItem) {
+    itemZIndex = isActiveItem ? ACTIVE_ITEM_Z_INDEX : INACTIVE_ITEM_Z_INDEX;
+  }
+
+  const itemHeightClass = isFocused ? "h-full" : "timeline-item--compact";
   const contentVisibilityClass = shouldHideRightContent
     ? "pointer-events-none invisible opacity-0 transition-none"
     : "pointer-events-auto visible opacity-100 transition-opacity duration-200 ease-out";
@@ -91,12 +89,12 @@ export function TimelineItem<TItem extends TimelineDataItem>(
   const highlightKeys = item.textKeys.highlights;
 
   const descriptionId = `${item.id}-${instanceId}-description`;
-  const localizedHighlights = highlightKeys.map(function (highlightKey) {
+  const localizedHighlights = highlightKeys.map((highlightKey) => {
     return i18n.t(highlightKey);
   });
   const prioritizedTechnologyTags = item.technologyTags
     .slice()
-    .sort(function (left, right) {
+    .sort((left, right) => {
       const leftIsCommon = COMMON_SKILL_TAG_SET.has(left);
       const rightIsCommon = COMMON_SKILL_TAG_SET.has(right);
 
@@ -112,7 +110,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
   if (localizedHighlights.length > 0) {
     localizedHighlightsList = (
       <ul className="timeline-item__highlights">
-        {localizedHighlights.map(function (highlight, highlightIndex) {
+        {localizedHighlights.map((highlight, highlightIndex) => {
           return (
             <li
               key={`${item.id}-highlight-${highlightIndex}`}
@@ -141,7 +139,7 @@ export function TimelineItem<TItem extends TimelineDataItem>(
           {i18n.t(ETranslationKey.ExperienceToolsAndTechnologies)} :
         </p>
         <ul className="timeline-item__tags flex flex-wrap gap-2">
-          {prioritizedTechnologyTags.map(function (tag) {
+          {prioritizedTechnologyTags.map((tag) => {
             return (
               <li key={`${item.id}-${tag}`}>
                 <Tag
@@ -159,9 +157,8 @@ export function TimelineItem<TItem extends TimelineDataItem>(
   }
 
   let expandedContent = null;
-  let toggleButton = null;
 
-  if (isExpanded && showToggle) {
+  if (isExpanded) {
     expandedContent = (
       <div
         id={descriptionId}
@@ -174,30 +171,28 @@ export function TimelineItem<TItem extends TimelineDataItem>(
     );
   }
 
-  if (showToggle) {
-    toggleButton = (
-      <button
-        type="button"
-        onClick={onToggle}
-        disabled={isToggleDisabled}
-        aria-expanded={isExpanded}
-        aria-controls={descriptionId}
-        aria-label={`${isExpanded ? i18n.t(ETranslationKey.TimelineHideDetails) : i18n.t(ETranslationKey.TimelineExpandDetails)}: ${companyName}`}
-        className={`timeline-item__toggle control-label inline-flex shrink-0 items-center gap-1 transition-colors duration-200 ease-out ${
-          isToggleDisabled
-            ? "cursor-not-allowed opacity-60"
-            : "cursor-pointer hover:text-white"
-        } ${showMobileToggle ? "" : "max-[1025px]:hidden"}`}
-      >
-        <span>
-          {isExpanded
-            ? i18n.t(ETranslationKey.TimelineHideDetails)
-            : i18n.t(ETranslationKey.TimelineExpandDetails)}
-        </span>
-        <TimelineExpandIcon isExpanded={isExpanded} />
-      </button>
-    );
-  }
+  const toggleButton = (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={isToggleDisabled}
+      aria-expanded={isExpanded}
+      aria-controls={descriptionId}
+      aria-label={`${isExpanded ? i18n.t(ETranslationKey.TimelineHideDetails) : i18n.t(ETranslationKey.TimelineExpandDetails)}: ${companyName}`}
+      className={`timeline-item__toggle control-label inline-flex shrink-0 items-center gap-1 transition-colors duration-200 ease-out ${
+        isToggleDisabled
+          ? "cursor-not-allowed opacity-60"
+          : "cursor-pointer hover:text-white"
+      } max-[1025px]:hidden`}
+    >
+      <span>
+        {isExpanded
+          ? i18n.t(ETranslationKey.TimelineHideDetails)
+          : i18n.t(ETranslationKey.TimelineExpandDetails)}
+      </span>
+      <TimelineExpandIcon isExpanded={isExpanded} />
+    </button>
+  );
 
   return (
     <li

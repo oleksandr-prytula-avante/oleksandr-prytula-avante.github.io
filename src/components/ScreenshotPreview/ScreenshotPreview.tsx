@@ -1,12 +1,21 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
-import type { ProjectTimelineItem } from "../../constants/projects";
-import { useI18n } from "../../hooks/useI18n";
-import { ETranslationKey } from "../../i18n/types";
-import { ChevronLeftIcon } from "../icons/ChevronLeftIcon";
-import { ChevronRightIcon } from "../icons/ChevronRightIcon";
-import { CloseIcon } from "../icons/CloseIcon";
-import { ZoomIcon } from "../icons/ZoomIcon";
+import { getProjectPreviewPath } from "@root/constants/assets";
+import type { ProjectTimelineItem } from "@root/constants/projects";
+import { useI18n } from "@root/hooks/useI18n";
+import { useScreenshotGestures } from "@root/hooks/useScreenshotGestures";
+import { ETranslationKey } from "@root/i18n/types";
+import { ChevronLeftIcon } from "@root/components/icons/ChevronLeftIcon";
+import { ChevronRightIcon } from "@root/components/icons/ChevronRightIcon";
+import { CloseIcon } from "@root/components/icons/CloseIcon";
+import { ZoomIcon } from "@root/components/icons/ZoomIcon";
 import { ScreenshotPreviewControl } from "./ScreenshotPreviewControl";
 
 import "./ScreenshotPreview.css";
@@ -32,12 +41,6 @@ export function ScreenshotPreview({
   const railRef = useRef<HTMLDivElement>(null);
   const activeThumbnailRef = useRef<HTMLButtonElement>(null);
   const startedOnBackdropRef = useRef(false);
-  const gestureRef = useRef<{
-    x: number;
-    y: number;
-    left: number;
-    top: number;
-  } | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const screenshot = screenshots[currentIndex];
   const caption = i18n.t(screenshot.captionKey);
@@ -57,38 +60,65 @@ export function ScreenshotPreview({
     selectScreenshot(currentIndex + direction);
   }
 
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
-    if (event.pointerType === "mouse" && !isZoomed) return;
-    const viewport = event.currentTarget;
-    gestureRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: viewport.scrollLeft,
-      top: viewport.scrollTop,
-    };
-    if (isZoomed && event.pointerType === "mouse") {
-      event.preventDefault();
-      viewport.setPointerCapture(event.pointerId);
+  const {
+    handlePointerDown: handleViewportPointerDown,
+    handlePointerMove: handleViewportPointerMove,
+    handlePointerUp: handleViewportPointerUp,
+    handleGestureReset: handleViewportGestureReset,
+  } = useScreenshotGestures({
+    isZoomed,
+    hasNavigation,
+    onNavigate: navigate,
+  });
+
+  function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    startedOnBackdropRef.current = event.target === event.currentTarget;
+  }
+
+  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    if (event.target === event.currentTarget && startedOnBackdropRef.current) {
+      event.currentTarget.close();
     }
   }
 
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const gesture = gestureRef.current;
-    if (!gesture || !isZoomed || event.pointerType !== "mouse") return;
-    event.currentTarget.scrollLeft = gesture.left + gesture.x - event.clientX;
-    event.currentTarget.scrollTop = gesture.top + gesture.y - event.clientY;
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    if (
+      !hasNavigation ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(event.key === "ArrowLeft" ? -1 : 1);
+    }
   }
 
-  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
-    const gesture = gestureRef.current;
-    gestureRef.current = null;
-    if (!gesture || isZoomed || !hasNavigation || event.pointerType !== "touch")
-      return;
-    const deltaX = event.clientX - gesture.x;
-    const deltaY = event.clientY - gesture.y;
-    if (Math.abs(deltaX) >= 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-      navigate(deltaX < 0 ? 1 : -1);
+  function handlePreviousScreenshotClick() {
+    navigate(-1);
+  }
+
+  function handleNextScreenshotClick() {
+    navigate(1);
+  }
+
+  function handleZoomToggleClick() {
+    setIsZoomed(!isZoomed);
+  }
+
+  function handleDialogCloseClick() {
+    dialogRef.current?.close();
+  }
+
+  function handleThumbnailClick(event: MouseEvent<HTMLButtonElement>) {
+    const index = Number(event.currentTarget.dataset.screenshotIndex);
+
+    if (Number.isInteger(index)) {
+      selectScreenshot(index);
     }
   }
 
@@ -126,30 +156,9 @@ export function ScreenshotPreview({
       className="screenshot-preview"
       aria-label={`${projectName} – ${i18n.t(ETranslationKey.ProjectsScreenshots)}`}
       onClose={onClose}
-      onPointerDown={(event) => {
-        startedOnBackdropRef.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        if (
-          event.target === event.currentTarget &&
-          startedOnBackdropRef.current
-        )
-          event.currentTarget.close();
-      }}
-      onKeyDown={(event) => {
-        if (
-          !hasNavigation ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey
-        )
-          return;
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-          event.preventDefault();
-          navigate(event.key === "ArrowLeft" ? -1 : 1);
-        }
-      }}
+      onPointerDown={handleBackdropPointerDown}
+      onClick={handleBackdropClick}
+      onKeyDown={handleDialogKeyDown}
     >
       <div className="screenshot-preview__shell">
         <header className="screenshot-preview__header">
@@ -170,13 +179,13 @@ export function ScreenshotPreview({
               <>
                 <ScreenshotPreviewControl
                   label={i18n.t(ETranslationKey.ProjectsPreviousScreenshot)}
-                  onClick={() => navigate(-1)}
+                  onClick={handlePreviousScreenshotClick}
                 >
                   <ChevronLeftIcon />
                 </ScreenshotPreviewControl>
                 <ScreenshotPreviewControl
                   label={i18n.t(ETranslationKey.ProjectsNextScreenshot)}
-                  onClick={() => navigate(1)}
+                  onClick={handleNextScreenshotClick}
                 >
                   <ChevronRightIcon />
                 </ScreenshotPreviewControl>
@@ -189,13 +198,13 @@ export function ScreenshotPreview({
             <ScreenshotPreviewControl
               label={zoomLabel}
               isPressed={isZoomed}
-              onClick={() => setIsZoomed(!isZoomed)}
+              onClick={handleZoomToggleClick}
             >
               <ZoomIcon isZoomed={isZoomed} />
             </ScreenshotPreviewControl>
             <ScreenshotPreviewControl
               label={i18n.t(ETranslationKey.ProjectsClosePreview)}
-              onClick={() => dialogRef.current?.close()}
+              onClick={handleDialogCloseClick}
             >
               <CloseIcon />
             </ScreenshotPreviewControl>
@@ -205,20 +214,16 @@ export function ScreenshotPreview({
           ref={viewportRef}
           className="screenshot-preview__viewport"
           data-zoomed={isZoomed}
-          onDoubleClick={() => setIsZoomed(!isZoomed)}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={() => {
-            gestureRef.current = null;
-          }}
-          onLostPointerCapture={() => {
-            gestureRef.current = null;
-          }}
+          onDoubleClick={handleZoomToggleClick}
+          onPointerDown={handleViewportPointerDown}
+          onPointerMove={handleViewportPointerMove}
+          onPointerUp={handleViewportPointerUp}
+          onPointerCancel={handleViewportGestureReset}
+          onLostPointerCapture={handleViewportGestureReset}
         >
           <img
             key={screenshot.src}
-            src={screenshot.src}
+            src={getProjectPreviewPath(screenshot.src)}
             alt={`${projectName} – ${caption}`}
             width={screenshot.width}
             height={screenshot.height}
@@ -255,10 +260,11 @@ export function ScreenshotPreview({
                     aria-current={isCurrent ? "true" : undefined}
                     aria-label={`${i18n.t(ETranslationKey.ProjectsOpenScreenshot)}: ${thumbnailCaption}`}
                     title={thumbnailCaption}
-                    onClick={() => selectScreenshot(index)}
+                    data-screenshot-index={index}
+                    onClick={handleThumbnailClick}
                   >
                     <img
-                      src={item.src}
+                      src={getProjectPreviewPath(item.src)}
                       alt=""
                       width={item.width}
                       height={item.height}

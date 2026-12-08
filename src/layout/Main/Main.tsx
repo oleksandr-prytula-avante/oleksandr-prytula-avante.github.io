@@ -1,26 +1,26 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type MouseEvent } from "react";
 import type { ReactNode } from "react";
 
-import { Header } from "../../components/Header";
-import { MountainMist } from "../../components/illustrations/MountainMist";
-import { NightSky } from "../../components/illustrations/NightSky";
-import { Links } from "../../components/Links";
-import { SectionCarousel } from "../../components/SectionCarousel";
+import { Header } from "@root/components/Header";
+import { MountainMist } from "@root/components/illustrations/MountainMist";
+import { NightSky } from "@root/components/illustrations/NightSky";
+import { Links } from "@root/components/Links";
+import { SectionCarousel } from "@root/components/SectionCarousel";
 import {
   DESKTOP_MIN_WIDTH_MEDIA_QUERY,
   MIN_ANIMATED_VIEWPORT_MEDIA_QUERY,
-} from "../../constants/mediaQueries";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { ESection } from "../../utils/sections";
-import { About } from "../About";
-import { Education } from "../Education/Education";
-import { Experience } from "../Experience/Experience";
-import { Info } from "../Info";
-import { Projects } from "../Projects/Projects";
-import type { SkillInteractionProps } from "../../components/types/skills";
-import { getSectionRevealClassName } from "../../utils/sectionReveal";
-import { ETranslationKey } from "../../i18n/types";
-import { useI18n } from "../../hooks/useI18n";
+} from "@root/constants/mediaQueries";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { ESection } from "@root/utils/sections";
+import { About } from "@root/layout/About";
+import { Education } from "@root/layout/Education/Education";
+import { Experience } from "@root/layout/Experience/Experience";
+import { Info } from "@root/layout/Info";
+import { Projects } from "@root/layout/Projects/Projects";
+import type { SkillInteractionProps } from "@root/components/types/skills";
+import { getSectionRevealClassName } from "@root/utils/sectionReveal";
+import { ETranslationKey } from "@root/i18n/types";
+import { useI18n } from "@root/hooks/useI18n";
 
 import "./Main.css";
 
@@ -40,6 +40,11 @@ export function Main() {
   const handleSkillLeave = useCallback(function handleSkillLeave() {
     setHoveredSkill(null);
   }, []);
+
+  function handleSkipLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    document.getElementById("main-content")?.focus();
+  }
 
   const skillInteractionHandlers = useMemo<SkillInteractionProps>(
     () => ({
@@ -78,10 +83,7 @@ export function Main() {
       <a
         className="skip-link"
         href="#main-content"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById("main-content")?.focus();
-        }}
+        onClick={handleSkipLinkClick}
       >
         {i18n.t(ETranslationKey.A11ySkipToContent)}
       </a>

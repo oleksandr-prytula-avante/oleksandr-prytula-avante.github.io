@@ -1,8 +1,8 @@
-import type { ProjectTimelineItem } from "../../constants/projects";
-import { useI18n } from "../../hooks/useI18n";
-import { ETranslationKey } from "../../i18n/types";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { ProjectScreenshotsIcon } from "../../components/icons/ProjectScreenshotsIcon";
+import type { ProjectTimelineItem } from "@root/constants/projects";
+import { useI18n } from "@root/hooks/useI18n";
+import { ETranslationKey } from "@root/i18n/types";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { ProjectScreenshotsIcon } from "@root/components/icons/ProjectScreenshotsIcon";
 
 type ProjectScreenshotsRowProps = {
   item: ProjectTimelineItem;

@@ -1,6 +1,6 @@
-import { ESection } from "../enums/sections";
+import { ESection } from "@root/enums/sections";
 
-export { ESection } from "../enums/sections";
+export { ESection } from "@root/enums/sections";
 
 export type SectionHash = `#${ESection}`;
 

@@ -15,6 +15,9 @@ root.
 - [`architecture/PROJECT_STRUCTURE.md`](architecture/PROJECT_STRUCTURE.md) —
   directory ownership, dependency direction, file-placement rules, and the
   process for structural changes.
+- [`architecture/IMPROVEMENT_PROPOSALS.md`](architecture/IMPROVEMENT_PROPOSALS.md) —
+  dated backlog of optimization, refactoring, and documentation proposals
+  from architecture audits.
 
 ## Agents
 

@@ -7,6 +7,7 @@ Responsive resume website built with React, TypeScript, Tailwind CSS, and Vite.
 - [Documentation index](docs/README.md)
 - [Product and visual specification](docs/product/SITE_SPECIFICATION.md)
 - [Repository structure](docs/architecture/PROJECT_STRUCTURE.md)
+- [Improvement proposals](docs/architecture/IMPROVEMENT_PROPOSALS.md)
 - [Shared AI-agent instructions](docs/agents/AI_INSTRUCTIONS.md)
 
 AI tools should enter through the root discovery file intended for them:
@@ -29,11 +30,18 @@ npm run preview
 ## Verify
 
 ```bash
+npm run format:check
 npm run lint
 npm test
-npm run build
-npm run test:e2e
+npm run build:pages
+npm run check:assets
+npm run check:budgets
+git diff --check
 ```
+
+For UI/CSS/runtime changes also run `npm run test:e2e` (long-running,
+cross-browser). See the definition of done in
+`docs/product/SITE_SPECIFICATION.md` §20.
 
 ## Deploy (GitHub Pages)
 

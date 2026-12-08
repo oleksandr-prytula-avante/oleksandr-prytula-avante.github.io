@@ -1,4 +1,4 @@
-import { PIPE_TEXT_DELIMITER } from "../constants/text";
+import { PIPE_TEXT_DELIMITER } from "@root/constants/text";
 
 const EM_DASH = "\u2014";
 const SPACED_EN_DASH = " – ";

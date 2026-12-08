@@ -1,8 +1,8 @@
-import { useI18n } from "../../hooks/useI18n";
-import { ETranslationKey } from "../../i18n/types";
-import type { DatedTimelineItem } from "./types";
-import { buildPeriodLabel } from "../../utils/time";
-import { PipeSeparator } from "../PipeSeparator";
+import { useI18n } from "@root/hooks/useI18n";
+import { ETranslationKey } from "@root/i18n/types";
+import type { DatedTimelineItem } from "@root/components/types/timeline";
+import { buildPeriodLabel } from "@root/utils/time";
+import { PipeSeparator } from "@root/components/PipeSeparator";
 
 type TimelinePeriodProps = {
   item: DatedTimelineItem;

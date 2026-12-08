@@ -1,6 +1,6 @@
-import { ELocale, ETranslationKey } from "../enums/i18n";
+import { ELocale, ETranslationKey } from "@root/enums/i18n";
 
-export { ELocale, ETranslationKey } from "../enums/i18n";
+export { ELocale, ETranslationKey } from "@root/enums/i18n";
 
 export const LOCALE_LABEL_KEYS: Record<ELocale, ETranslationKey> = {
   [ELocale.En]: ETranslationKey.LocaleEn,

@@ -5,7 +5,7 @@ import {
   MONTHS_PER_YEAR,
   DURATION_PARTS_SEPARATOR,
   INCLUSIVE_MONTH_OFFSET,
-} from "../constants/time";
+} from "@root/constants/time";
 
 type YearMonth = {
   year: number;

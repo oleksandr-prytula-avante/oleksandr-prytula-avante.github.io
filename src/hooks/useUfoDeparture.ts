@@ -14,7 +14,7 @@ function getRandomDelay() {
 export function useUfoDeparture() {
   const [isDeparting, setIsDeparting] = useState(false);
 
-  useEffect(function () {
+  useEffect(() => {
     const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
@@ -28,13 +28,13 @@ export function useUfoDeparture() {
     let resetTimer: number | undefined;
 
     function scheduleDeparture() {
-      departureTimer = window.setTimeout(function () {
+      departureTimer = window.setTimeout(() => {
         if (!isActive) {
           return;
         }
 
         setIsDeparting(true);
-        resetTimer = window.setTimeout(function () {
+        resetTimer = window.setTimeout(() => {
           if (!isActive) {
             return;
           }
@@ -47,7 +47,7 @@ export function useUfoDeparture() {
 
     scheduleDeparture();
 
-    return function () {
+    return () => {
       isActive = false;
       window.clearTimeout(departureTimer);
       window.clearTimeout(resetTimer);

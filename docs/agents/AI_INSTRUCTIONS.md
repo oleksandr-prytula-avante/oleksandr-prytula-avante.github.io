@@ -13,6 +13,38 @@ behavior, visual composition, accessibility, and verification. Do not infer
 intended behavior from a broken screenshot or from the current implementation
 when it conflicts with the specification.
 
+## Task routing (read these specification sections first)
+
+| Task                                 | Sections                        |
+| ------------------------------------ | ------------------------------- |
+| Hero, typing, CTA                    | 7, 8                            |
+| Skill tags                           | 8                               |
+| About / Profile                      | 9                               |
+| Timeline, Experience, Education      | 10                              |
+| Projects, gallery, screenshot dialog | 11, 14                          |
+| Scenery, header, UFO, mobile menu    | 4, 6, 12, 21 + invariants below |
+| Locale, translations, metadata       | 13, 15 (AC-011, AC-015, AC-018) |
+| Visual change sign-off               | 15, 16, 20                      |
+
+## Verification cheat sheet
+
+Authoritative definition of done: specification §20. Minimum gate for most
+changes:
+
+```bash
+npm run format:check
+npm run lint
+npm test
+npm run build:pages
+npm run check:assets
+npm run check:budgets
+git diff --check
+```
+
+Add `npm run test:e2e` for UI/CSS/runtime changes and
+`npm run check:lighthouse` for performance-sensitive changes. Report any
+command that could not be run instead of claiming it passed.
+
 ## Working rules
 
 1. Preserve unrelated user changes. Check the working tree before editing and
@@ -34,7 +66,15 @@ when it conflicts with the specification.
    specification before declaring the task complete. Report any command that
    could not be run.
 9. When behavior changes intentionally, update the specification in the same
-   change so future agents do not restore obsolete behavior.
+   change so future agents do not restore obsolete behavior. Record major
+   decisions in the specification decision log (§22).
+10. Never make a check pass by fiat: do not run `test:e2e:update`, relax
+    Lighthouse/budget thresholds, or edit baselines without reviewing the
+    rendered change first (see specification §15–§17 and §21.6).
+11. When removing a CSS class or custom property, grep every stylesheet
+    for usages first: component CSS consumes shared tokens from
+    `src/main.css`, and a token defined beside a dead utility class may
+    still be load-bearing elsewhere (e.g. the timeline rail gradient).
 
 ## Current mobile-header invariants
 

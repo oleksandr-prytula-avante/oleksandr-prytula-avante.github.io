@@ -5,9 +5,9 @@ import {
   isSectionHash,
   ESection,
   toSectionHash,
-} from "../utils/sections";
-import type { SectionHash } from "../utils/sections";
-import { VALID_HASHES } from "../constants/sections";
+} from "@root/utils/sections";
+import type { SectionHash } from "@root/utils/sections";
+import { VALID_HASHES } from "@root/constants/sections";
 
 const hashListeners = new Map<() => void, SectionHash>();
 
@@ -41,7 +41,7 @@ function subscribeToHash(listener: () => void, defaultHash: SectionHash) {
 
   hashListeners.set(listener, defaultHash);
 
-  return function () {
+  return () => {
     hashListeners.delete(listener);
 
     if (hashListeners.size === 0) {
@@ -68,20 +68,17 @@ export function useActiveSectionHash(
     getServerSnapshot,
   );
 
-  useEffect(
-    function () {
-      const currentHash = getCurrentHash();
+  useEffect(() => {
+    const currentHash = getCurrentHash();
 
-      if (!isSectionHash(currentHash, VALID_HASHES)) {
-        try {
-          replaceInvalidHash(defaultHash);
-        } catch {
-          // ignore
-        }
+    if (!isSectionHash(currentHash, VALID_HASHES)) {
+      try {
+        replaceInvalidHash(defaultHash);
+      } catch {
+        // ignore
       }
-    },
-    [defaultHash],
-  );
+    }
+  }, [defaultHash]);
 
   return { activeHash, validHashes: VALID_HASHES };
 }

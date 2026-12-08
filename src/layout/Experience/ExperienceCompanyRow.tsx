@@ -1,8 +1,8 @@
-import type { ExperienceTimelineItem } from "../../constants/experience";
-import { useI18n } from "../../hooks/useI18n";
-import { TimelineRow } from "../../components/Timeline/TimelineRow";
-import { ExperienceCompanyIcon } from "../../components/icons/ExperienceCompanyIcon";
-import { splitPipeSeparatedText } from "../../utils/text";
+import type { ExperienceTimelineItem } from "@root/constants/experience";
+import { useI18n } from "@root/hooks/useI18n";
+import { TimelineRow } from "@root/components/Timeline/TimelineRow";
+import { ExperienceCompanyIcon } from "@root/components/icons/ExperienceCompanyIcon";
+import { splitPipeSeparatedText } from "@root/utils/text";
 
 type ExperienceCompanyRowProps<TItem extends ExperienceTimelineItem> = {
   item: TItem;

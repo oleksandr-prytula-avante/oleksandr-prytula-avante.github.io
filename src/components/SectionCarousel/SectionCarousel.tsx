@@ -6,19 +6,19 @@ import {
   NOT_FOUND_INDEX,
   FIRST_SLIDE_INDEX,
   VALID_HASHES,
-} from "../../constants/sections";
-import { useActiveSectionHash } from "../../hooks/useActiveSectionHash";
+} from "@root/constants/sections";
+import { useActiveSectionHash } from "@root/hooks/useActiveSectionHash";
 import {
   ESection,
   getCurrentHash,
   isSectionHash,
   toSectionHash,
-} from "../../utils/sections";
+} from "@root/utils/sections";
 
-import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "../../constants/mediaQueries";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useI18n } from "../../hooks/useI18n";
-import { SectionHeading } from "../SectionHeading";
+import { DESKTOP_MIN_WIDTH_MEDIA_QUERY } from "@root/constants/mediaQueries";
+import { useMediaQuery } from "@root/hooks/useMediaQuery";
+import { useI18n } from "@root/hooks/useI18n";
+import { SectionHeading } from "@root/components/SectionHeading";
 
 import "./SectionCarousel.css";
 
@@ -92,7 +92,7 @@ export function SectionCarousel({
         </span>
       </div>
       <div className="section-carousel__stage">
-        {SECTION_NAV_ITEMS.map(function ({ id, href, labelKey }, index) {
+        {SECTION_NAV_ITEMS.map(({ id, href, labelKey }, index) => {
           const isActive = index === activeIndex;
           const sectionClassName =
             href === toSectionHash(ESection.About)

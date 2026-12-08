@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 
-import type { SkillTagLabel } from "../../constants/skillTags";
-import type { ETranslationKey } from "../../i18n/types";
-import type { SkillInteractionProps } from "../types/skills";
+import type { SkillTagLabel } from "@root/constants/skillTags";
+import type { ETranslationKey } from "@root/i18n/types";
+import type { SkillInteractionProps } from "@root/components/types/skills";
 
 export type TimelineTextKeys = {
   name: ETranslationKey;
@@ -28,6 +28,4 @@ export type TimelineContentProps<TItem extends TimelineDataItem> =
     SecondRowComponent: ComponentType<{ item: TItem }>;
     ThirdRowComponent: ComponentType<{ item: TItem }>;
     DetailsComponent?: ComponentType<{ item: TItem }>;
-    showToggle?: boolean;
-    showMobileToggle?: boolean;
   };

@@ -18,6 +18,8 @@ let experienceItems: TimelineItem[];
 let educationItems: TimelineItem[];
 let projectItems: ProjectItem[];
 let skillLabels: string[];
+let commonSkillTags: string[];
+let commonSkillTagSet: Set<string>;
 
 before(async () => {
   server = await createServer({
@@ -36,6 +38,8 @@ before(async () => {
   skillLabels = skills.ALL_SKILL_TAGS.map(
     ({ label }: { label: string }) => label,
   );
+  commonSkillTags = skills.COMMON_SKILL_TAGS;
+  commonSkillTagSet = skills.COMMON_SKILL_TAG_SET;
 });
 
 after(async () => {
@@ -75,6 +79,23 @@ test("every timeline technology resolves to the canonical skill catalog", () => 
       );
     }
   }
+});
+
+test("AC-007 common hero tags are derived from the canonical catalog in order", () => {
+  const catalogLabels = new Set(skillLabels);
+
+  for (const label of commonSkillTags) {
+    assert.ok(
+      catalogLabels.has(label),
+      `common tag ${label} is missing from the catalog`,
+    );
+  }
+
+  assert.equal(commonSkillTagSet.size, commonSkillTags.length);
+  assert.deepEqual(
+    commonSkillTags,
+    skillLabels.filter((label) => commonSkillTagSet.has(label)),
+  );
 });
 
 test("project screenshot metadata is unique and complete", () => {

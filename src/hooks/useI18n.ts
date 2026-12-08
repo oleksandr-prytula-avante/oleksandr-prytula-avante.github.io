@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { I18nContext } from "../i18n/I18nContext";
+import { I18nContext } from "@root/i18n/I18nContext";
 
 export function useI18n() {
   const value = useContext(I18nContext);

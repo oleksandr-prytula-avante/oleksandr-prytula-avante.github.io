@@ -1,5 +1,5 @@
-import { SECTION_NAV_ITEMS } from "../../constants/sections";
-import { useI18n } from "../../hooks/useI18n";
+import { SECTION_NAV_ITEMS } from "@root/constants/sections";
+import { useI18n } from "@root/hooks/useI18n";
 
 import "./HeaderNavigation.css";
 
@@ -14,11 +14,7 @@ export function HeaderNavigation(props: HeaderNavigationProps) {
   const { layout, activeHash, isAllItemsDisabled = false, onItemClick } = props;
   const i18n = useI18n();
 
-  const items = SECTION_NAV_ITEMS.map(function ({
-    href,
-    labelKey,
-    isDisabled,
-  }) {
+  const items = SECTION_NAV_ITEMS.map(({ href, labelKey, isDisabled }) => {
     const label = i18n.t(labelKey);
     const isActive = href === activeHash;
     const isItemDisabled = isAllItemsDisabled || (isDisabled ?? false);

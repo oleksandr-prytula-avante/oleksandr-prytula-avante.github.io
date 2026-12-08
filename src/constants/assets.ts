@@ -1,7 +1,7 @@
-import mountainMistPath from "../components/illustrations/assets/mountain-mist.svg";
-import nightSkyPath from "../components/illustrations/assets/night-sky.svg";
-import portfolioMarkPath from "../components/illustrations/assets/portfolio-mark.svg";
-import skyUfoPath from "../components/illustrations/assets/sky-ufo.svg";
+import mountainMistPath from "@root/components/illustrations/assets/mountain-mist.svg";
+import nightSkyPath from "@root/components/illustrations/assets/night-sky.svg";
+import portfolioMarkPath from "@root/components/illustrations/assets/portfolio-mark.svg";
+import skyUfoPath from "@root/components/illustrations/assets/sky-ufo.svg";
 
 export const COMPANY_LOGO_PATHS = {
   binaryStudio: "/assets/images/companies/binary-studio.webp",
@@ -55,6 +55,12 @@ export const SVG_ASSET_PATHS = {
   portfolioMark: portfolioMarkPath,
   skyUfo: skyUfoPath,
 } as const;
+
+// Full-resolution AVIF twins of the WebP masters live beside them with
+// the same basename; check-assets.mjs verifies every twin exists.
+export function getProjectPreviewPath(sourcePath: string) {
+  return sourcePath.replace(/\.webp$/, ".avif");
+}
 
 export function getProjectThumbnailPath(sourcePath: string) {
   const filename = sourcePath
