@@ -64,12 +64,14 @@
     top: -2.75rem;
   }
 
-  .hero-info > :not(:first-child) {
+  /* Shift every hero row below the greeting by 10px. Target rows by
+     position, not :last-child: the toolkit heading is the last child
+     until the secondary block mounts, and losing the shift at that
+     moment made it jump 10px. */
+  .hero-info > :nth-child(2),
+  .hero-info > :nth-child(3),
+  .hero-info > :nth-child(4) {
     transform: translateY(10px);
-  }
-
-  .hero-info > :last-child {
-    transform: translateY(0);
   }
 }
 
