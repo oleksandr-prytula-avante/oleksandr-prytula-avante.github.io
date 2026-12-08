@@ -153,16 +153,17 @@ test("AC-005 hero CTA buttons fit 280px and 320px widths in all locales", async 
       await page.goto(`/?lang=${locale}`);
       const footer = page.locator(".hero-info__footer");
 
-      for (const selector of [
-        'a[href="/assets/pdf/cv.pdf"]',
-        'a[href="#projects"]',
-      ]) {
-        const link = footer.locator(selector);
-        await expect(link).toBeVisible();
-        const box = await link.boundingBox();
-        expect(box).not.toBeNull();
-        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-      }
+      // On mobile layouts the CV button stretches to the full footer
+      // width and the View projects control is hidden (desktop-only).
+      const cv = footer.locator('a[href="/assets/pdf/cv.pdf"]');
+      await expect(cv).toBeVisible();
+      const box = await cv.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      const footerBox = await footer.boundingBox();
+      expect(footerBox).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(footerBox!.width * 0.9);
+      await expect(footer.locator('a[href="#projects"]')).toBeHidden();
     }
   }
 });

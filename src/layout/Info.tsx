@@ -147,7 +147,7 @@ export function Info(props: InfoProps) {
             </TypingText>
           </p>
           <a
-            className={ctaClassName}
+            className={`${ctaClassName} max-[1024px]:w-full max-[1024px]:justify-center`}
             href={CV_PATH}
             target="_blank"
             rel="noreferrer"
@@ -157,7 +157,7 @@ export function Info(props: InfoProps) {
             {cvDownloadText}
           </a>
           <a
-            className={ctaClassName}
+            className={`${ctaClassName} compact-control--desktop-only`}
             href={toSectionHash(ESection.Projects)}
             aria-hidden={!isCtaVisible}
             tabIndex={isCtaVisible ? ENABLED_TAB_INDEX : DISABLED_TAB_INDEX}

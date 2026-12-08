@@ -396,7 +396,9 @@ Required behavior:
 - “Need more details?” is a medium-weight prompt line above the CTA row, in
   normal capitalization (not uppercase).
 - The CTA row is a single line: the prompt, then the CV download and
-  “View projects” (`#projects`) compact controls immediately to its right
+  “View projects” (`#projects`) compact controls immediately to its right.
+  Below the desktop breakpoint the View projects control is hidden and
+  the CV download stretches to the full footer width, centered
   (`compact-control` in `src/main.css`, matching the About/Profile and
   timeline More buttons' metrics: 30px min-height — 36px below 1025px —
   4×9px padding, 7px radius, caption size, white text retained on

@@ -212,6 +212,15 @@
   border-color: var(--color-accent);
 }
 
+/* Desktop-only CTA (hero "View projects"): hidden in mobile layouts.
+   A component class, not a Tailwind utility, because unlayered CSS
+   wins over layered utilities such as max-[1024px]:hidden here. */
+@media (max-width: 1024px) {
+  .compact-control--desktop-only {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .compact-control {
     min-height: 36px;
