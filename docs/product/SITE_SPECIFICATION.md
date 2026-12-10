@@ -2,7 +2,7 @@
 
 **Status:** living source of truth for implementation work
 
-**Last verified against the repository:** 2026-12-08
+**Last verified against the repository:** 2026-12-10
 
 **Repository root:** `/Users/oleksandrprytula/Documents/resume`
 

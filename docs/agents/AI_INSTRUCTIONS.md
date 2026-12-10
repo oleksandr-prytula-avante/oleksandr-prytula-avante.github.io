@@ -95,6 +95,11 @@ command that could not be run instead of claiming it passed.
 - **Duplicated instances that must stay in sync** (header UFO in closed
   header vs. open menu) need a shared page clock for CSS animation phase
   and a shared timer channel — independent mount-time animations jump.
+- **Scrollport clipping:** a negative-margin breakout inside an
+  `overflow-y-auto` container is clipped at the scrollport's padding
+  edge (a leftward breakout is unreachable). To widen content inside a
+  details scrollport, widen the scrollport itself — or, as with the
+  project gallery, fix height instead of width (spec §22, 2026-12-10).
 - **TypingText reserve:** the hidden reserve copy doubles `textContent`;
   assert with substring + CSS checks, not exact text equality.
 - **Playwright config emulates `prefers-reduced-motion: reduce` globally**

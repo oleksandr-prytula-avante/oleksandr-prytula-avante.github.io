@@ -30,17 +30,16 @@ npm run preview
 ## Verify
 
 ```bash
-npm run format:check
-npm run lint
-npm test
-npm run build:pages
-npm run check:assets
-npm run check:budgets
-git diff --check
+npm run check
 ```
 
+`npm run check` aggregates format, lint, unit tests, the Pages build,
+asset and budget checks, CSS-reference and unused-export guards, and
+diff-whitespace checking.
+
 For UI/CSS/runtime changes also run `npm run test:e2e` (long-running,
-cross-browser). See the definition of done in
+cross-browser), and `npm run check:lighthouse` for performance-sensitive
+changes. See the definition of done in
 `docs/product/SITE_SPECIFICATION.md` §20.
 
 ## Deploy (GitHub Pages)
