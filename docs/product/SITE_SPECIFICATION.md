@@ -609,6 +609,11 @@ The current project timeline contains the Omnora Authoring project.
 - A pill toggle with `aria-expanded`/`aria-controls` and the total
   screenshot count reveals the remaining screenshots in the three-column
   grid. Preview indices always refer to the full screenshot list.
+- The grids stay in the timeline text column. Vertical fit is handled in
+  the expanded state only: the project description's height cap shrinks
+  (`min(12vh, 96px)` in `ProjectGallery.css`) so the featured grid fits
+  the details scrollport without inner scrolling; collapsed cards keep
+  the full `min(30vh, 240px)` cap from `ProjectCategoryRow.tsx`.
 - Gallery is a compact tile grid.
 - The gallery is available in the desktop layout (1025px and above); the
   remaining-screenshot grid uses three columns.
@@ -802,7 +807,7 @@ Do not use color alone to communicate the only state change when a semantic attr
 
 ### AC-009 — Projects/gallery
 
-- Screenshot gallery is available from 1025px: featured screenshots in two columns, remaining screenshots in three columns behind an `aria-expanded` toggle. Below 1025px, the project card shows its summary and hides the screenshot count and gallery expansion control.
+- Screenshot gallery is available from 1025px: featured screenshots in two columns, remaining screenshots in three columns behind an `aria-expanded` toggle. When expanded, the project description yields height (cap `min(12vh, 96px)`) so the featured grid fits the details scrollport; the grids stay in the text column. Below 1025px, the project card shows its summary and hides the screenshot count and gallery expansion control.
 - Tile layout remains 16:9 and does not overflow the timeline details panel.
 - Preview opens in a modal dialog, supports navigation/zoom/close, and exposes accessible labels.
 - Lazy-loaded thumbnails do not block the initial page.
@@ -1157,6 +1162,15 @@ Note: This portfolio site includes large artistic SVG illustrations (night-sky.s
 Append dated entries when a decision intentionally changes behavior agents
 might otherwise "restore". Newest first.
 
+- **2026-12-10 — Featured screenshots: height-only fix.** A full-width
+  breakout of the gallery grids out of the timeline text column was tried
+  and reverted the same day (user feedback: the grids must stay in the
+  text column). The actual complaint is vertical: the description's
+  `min(30vh, 240px)` cap pushed the featured grid below the details
+  scrollport fold. When the project is expanded, the description cap
+  shrinks to `min(12vh, 96px)` so the featured grid fits the scrollport
+  without inner scrolling; collapsed cards keep the full cap. AC-009
+  asserts the grid fits the scrollport and tiles stay in the text column.
 - **2026-12-09 — Deep-improvement pass.** Strict TS flags enabled
   (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, 27 sites
   fixed); `eslint-plugin-jsx-a11y` added (one justified disable on the

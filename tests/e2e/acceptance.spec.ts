@@ -273,6 +273,50 @@ test("AC-009 project gallery is desktop-only with featured screenshots first", a
   await expect(
     page.locator(".project-gallery__grid--featured .project-gallery__tile"),
   ).toHaveCount(4);
+
+  // Height fix: when expanded, the description yields height so the whole
+  // featured grid fits inside the details scrollport without inner
+  // scrolling. The grid stays in the text column (no width breakout):
+  // each tile remains well under 40% of the item width.
+  const itemBox = await projectItem.boundingBox();
+  await expect
+    .poll(
+      async () => {
+        const tileBox = await page
+          .locator(".project-gallery__grid--featured .project-gallery__tile")
+          .first()
+          .boundingBox();
+        if (!tileBox || !itemBox) {
+          return 0;
+        }
+        return tileBox.width / itemBox.width;
+      },
+      { timeout: 10_000 },
+    )
+    .toBeLessThan(0.4);
+  await expect
+    .poll(
+      async () => {
+        const boxes = await page.evaluate(() => {
+          const rect = (selector: string) => {
+            const box = document
+              .querySelector(selector)
+              ?.getBoundingClientRect();
+            return box ? { top: box.top, bottom: box.bottom } : null;
+          };
+          return {
+            details: rect(".timeline-item__details"),
+            grid: rect(".project-gallery__grid--featured"),
+          };
+        });
+        if (!boxes.details || !boxes.grid) {
+          return 0;
+        }
+        return boxes.grid.bottom <= boxes.details.bottom + 1 ? 1 : 0;
+      },
+      { timeout: 10_000 },
+    )
+    .toBe(1);
 });
 
 test("AC-017 mobile menu pads bottom content by at least 40px", async ({
