@@ -134,7 +134,7 @@ Firefox, and WebKit. Updating visual baselines is explicit via
 - Vite base: `./` in `vite.config.ts` so generated assets work under the Pages path.
 - Public URL is represented by `CNAME`.
 - CV asset URL is `/assets/pdf/cv.pdf` in the app and is copied from the tracked `public/assets/pdf/cv.pdf` at build time.
-- Favicon is `public/icon.ico`; `index.html` references it with a relative path because the Vite base is relative.
+- Favicon is `public/icon.ico`; `index.html` references it with a relative path because the Vite base is relative. The PWA icon set (`public/apple-touch-icon.png` 180×180, `public/icon-192.png`, `public/icon-512.png`) is cropped from the portfolio-mark emblem on the `--color-bg` background and declared in `public/site.webmanifest`.
 
 Do not use absolute source paths for new assets unless the path is intentionally a public asset URL. Prefer `src/constants/assets.ts` for asset references.
 
@@ -863,7 +863,7 @@ Do not use color alone to communicate the only state change when a semantic attr
 
 - Print mode exposes all four resume sections in document flow and hides decorative scenery, interactive-only controls, and the project gallery.
 - Each supported locale produces a prerendered page with the correct `lang`, localized title, description, canonical URL, and social metadata.
-- The favicon, CNAME, CV, and referenced public assets are present in the production output.
+- The favicon and PWA icon set (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png` declared in the webmanifest), CNAME, CV, and referenced public assets are present in the production output.
 - `npm run build:pages` produces the client bundle, SSR bundle, and prerendered GitHub Pages output without absolute source paths.
 - The GitHub Pages workflow builds from `main`, uploads `dist`, and deploys only after the build job succeeds.
 
@@ -1162,6 +1162,11 @@ Note: This portfolio site includes large artistic SVG illustrations (night-sky.s
 Append dated entries when a decision intentionally changes behavior agents
 might otherwise "restore". Newest first.
 
+- **2026-12-10 — PWA icon set.** `site.webmanifest` had no `icons` and
+  there was no `apple-touch-icon`. Added 180/192/512 PNGs cropped from
+  the portfolio-mark emblem on the `--color-bg` background (square crop
+  keyed to the emblem circle height — the side dot trails must not size
+  the crop). The `.ico` favicon is unchanged.
 - **2026-12-10 — Featured screenshots: height-only fix.** A full-width
   breakout of the gallery grids out of the timeline text column was tried
   and reverted the same day (user feedback: the grids must stay in the
